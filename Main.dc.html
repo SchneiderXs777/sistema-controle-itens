@@ -1,0 +1,2113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Controle de itens</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F2}
+h1,h2,h3{font-family:'Space Grotesk','Inter',system-ui,sans-serif;font-weight:600;margin:0;letter-spacing:-0.01em}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #0B6E6E;outline-offset:2px}
+.main{padding:28px 32px 96px}
+@media (max-width:640px){
+.main{padding:20px 16px 96px}
+}
+.nav{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#C9D4D1;font-weight:500;text-align:left}
+.nav:hover{background:#22302D;color:#FFFFFF}
+.nav.on{background:#0B6E6E;color:#FFFFFF}
+.card{background:#FFFFFF;border:1px solid #DADCD6;border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #0B6E6E;background:#0B6E6E;color:#FFFFFF;font-weight:600}
+.btn:hover{background:#085858;border-color:#085858}
+.btn:disabled{background:#D5DAD6;border-color:#D5DAD6;color:#5B6460;cursor:not-allowed}
+.btn2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #858F8A;background:#FFFFFF;color:#1B1F1E;font-weight:500}
+.btn2:hover{background:#EEF1EE}
+.btn2.dng{color:#8A1F1F;border-color:#C98A8A}
+.btn2.dng:hover{background:#FBEDED}
+.btnd{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #A42A2A;background:#A42A2A;color:#FFFFFF;font-weight:600}
+.btnd:hover{background:#861F1F;border-color:#861F1F}
+.seg{min-height:44px;padding:0 16px;border:1px solid #858F8A;border-radius:8px;background:#FFFFFF;color:#1B1F1E;font-weight:500}
+.seg:hover{background:#EEF1EE}
+.seg.on{background:#0B6E6E;border-color:#0B6E6E;color:#FFFFFF}
+.seg.on:hover{background:#085858}
+.pick{display:block;width:100%;box-sizing:border-box;text-align:left;padding:12px 14px;border:1px solid #CBD0CC;border-radius:10px;background:#FFFFFF;color:#1B1F1E}
+.pick:hover{background:#F0F3F0}
+.pick.on{border-color:#0B6E6E;background:#E4F1EF;box-shadow:inset 0 0 0 1px #0B6E6E}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:14px;font-weight:600;color:#2F3835}
+.hint{font-size:13px;color:#5B6460}
+.inp{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid #858F8A;border-radius:8px;background:#FFFFFF;color:#1B1F1E;font:inherit}
+textarea.inp{padding:10px 12px;min-height:96px;resize:vertical}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.badge::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.ok{background:#DCEFE9;color:#0A5A4A}
+.badge.use{background:#DDE8F8;color:#1D4A8A}
+.badge.warn{background:#FBEBCB;color:#7A4A00}
+.badge.late{background:#F8DADA;color:#8A1F1F}
+.thead,.trow{display:grid;column-gap:14px;align-items:center;padding:10px 20px}
+.thead{font-size:12px;font-weight:600;color:#4A5450;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #DADCD6;background:#F8F9F7}
+.trow{border-bottom:1px solid #ECEEEA;font-size:14px;min-height:56px}
+.trow:last-child{border-bottom:0}
+.g-uso{grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1.3fr) 90px 110px 170px}
+.g-itens{grid-template-columns:84px minmax(0,2fr) 190px minmax(0,1.1fr) 110px 120px minmax(0,1.2fr) 150px 300px}
+.g-hist{grid-template-columns:42px 150px 120px minmax(0,2fr) minmax(0,1.5fr) 70px minmax(0,2.4fr) 180px}
+.g-ent{grid-template-columns:150px minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,2.3fr)}
+.g-est{grid-template-columns:minmax(0,1.8fr) 110px 110px 140px 170px minmax(0,1.5fr) 170px}
+.prio{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid #858F8A;border-radius:8px;background:#FFFFFF;color:#1B1F1E;font-weight:500}
+.prio:hover{background:#EEF1EE}
+.prio svg{flex:none}
+.prio.alta svg{color:#A42A2A}
+.prio.media svg{color:#B26A00}
+.prio.baixa svg{color:#1D4A8A}
+.cnt{margin-left:auto;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#F8DADA;color:#8A1F1F;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;width:100%;box-sizing:border-box;background:#F4F5F2;font-family:'Inter',system-ui,sans-serif;font-size:15px;color:#1B1F1E">
+
+  <aside style="flex:1 1 280px;box-sizing:border-box;background:#141C1B;padding:20px 14px;display:flex;flex-direction:column;gap:6px">
+    <div style="display:flex;align-items:center;gap:12px;padding:4px 8px 20px">
+      <div style="width:36px;height:36px;border-radius:9px;background:#0B6E6E;color:#FFFFFF;display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg>
+      </div>
+      <div>
+        <div style="font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;font-size:17px;color:#FFFFFF">Almoxarifado</div>
+        <div style="font-size:12.5px;color:#9FB0AC">Controle de itens</div>
+      </div>
+    </div>
+
+    <nav aria-label="Principal" style="display:flex;flex-direction:column;gap:4px">
+      <button type="button" class="{{ navPainel }}" aria-current="{{ curPainel }}" onClick="{{ goPainel }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        <span>Painel</span>
+      </button>
+      <button type="button" class="{{ navRetirada }}" aria-current="{{ curRetirada }}" onClick="{{ goRetirada }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+        <span>Nova retirada</span>
+      </button>
+      <button type="button" class="{{ navDevolucao }}" aria-current="{{ curDevolucao }}" onClick="{{ goDevolucao }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17"></path><path d="M16 17H7V8"></path></svg>
+        <span>Devolução</span>
+      </button>
+      <button type="button" class="{{ navEntrada }}" aria-current="{{ curEntrada }}" onClick="{{ goEntrada }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+        <span>Entrada de estoque</span>
+      </button>
+      <button type="button" class="{{ navItens }}" aria-current="{{ curItens }}" onClick="{{ goItens }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        <span>Itens</span>
+      </button>
+      <button type="button" class="{{ navHistorico }}" aria-current="{{ curHistorico }}" onClick="{{ goHistorico }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+        <span>Histórico</span>
+      </button>
+      <button type="button" class="{{ navEntregas }}" aria-current="{{ curEntregas }}" onClick="{{ goEntregas }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg>
+        <span>Entrega de relatórios</span>
+      </button>
+      <button type="button" class="{{ navEstoque }}" aria-current="{{ curEstoque }}" onClick="{{ goEstoque }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9"></path><path d="M17 6h3"></path><circle cx="15" cy="6" r="2"></circle><path d="M4 12h3"></path><path d="M11 12h9"></path><circle cx="9" cy="12" r="2"></circle><path d="M4 18h11"></path><path d="M19 18h1"></path><circle cx="17" cy="18" r="2"></circle></svg>
+        <span>Configurações de estoque</span>
+        <sc-if value="{{ hasLateBuy }}" hint-placeholder-val="{{ false }}">
+          <span class="cnt" role="img" aria-label="{{ lateBuyAria }}">{{ lateBuyCount }}</span>
+        </sc-if>
+      </button>
+    </nav>
+
+    <div style="margin-top:auto;padding:20px 8px 0;display:flex;align-items:center;gap:10px;font-size:13.5px;color:#C9D4D1">
+      <span style="width:32px;height:32px;border-radius:50%;background:#2A3B37;display:inline-flex;align-items:center;justify-content:center;font-weight:600;color:#FFFFFF">O1</span>
+      <span style="display:flex;flex-direction:column">
+        <span>Operador 1</span>
+        <span style="font-size:12px;color:#9FB0AC">Protótipo · dados de exemplo</span>
+      </span>
+    </div>
+  </aside>
+
+  <main class="main" style="flex:999 1 560px;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+
+    <sc-if value="{{ showLateBanner }}" hint-placeholder-val="{{ false }}">
+    <div role="alert" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 18px;background:#F8DADA;border:1px solid #D9A0A0;border-radius:10px;color:#5E1414">
+      <span style="flex:1 1 320px;min-width:0"><strong>{{ lateBuyTitle }}</strong> <span>{{ lateBuyText }}</span></span>
+      <button type="button" class="btn2" onClick="{{ goEstoque }}">Abrir configurações de estoque</button>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isPainel }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+        <div>
+          <h1 style="font-size:28px">Painel</h1>
+          <p style="margin-top:4px;color:#5B6460"><span>{{ todayLabel }}</span></p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btn" onClick="{{ goRetirada }}">Nova retirada</button>
+          <button type="button" class="btn2" onClick="{{ goEntrada }}">Nova entrada</button>
+        </div>
+      </header>
+
+      <div style="display:flex;flex-wrap:wrap;gap:16px">
+        <div class="card" style="flex:1 1 200px;box-sizing:border-box;padding:18px 20px">
+          <div style="font-size:13px;font-weight:600;color:#4A5450">Itens em uso agora</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;margin-top:6px">{{ statUso }}</div>
+        </div>
+        <div class="card" style="flex:1 1 200px;box-sizing:border-box;padding:18px 20px">
+          <div style="font-size:13px;font-weight:600;color:#4A5450">Devoluções atrasadas</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;margin-top:6px;color:#8A1F1F">{{ statAtrasadas }}</div>
+        </div>
+        <div class="card" style="flex:1 1 200px;box-sizing:border-box;padding:18px 20px">
+          <div style="font-size:13px;font-weight:600;color:#4A5450">Consumíveis com estoque baixo</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;margin-top:6px;color:#7A4A00">{{ statBaixo }}</div>
+        </div>
+      </div>
+
+      <section class="card" style="overflow:hidden">
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px">
+          <h2 style="font-size:18px">Em uso agora</h2>
+          <span class="hint">Itens retornáveis que ainda não foram devolvidos</span>
+        </div>
+        <sc-if value="{{ hasEmUso }}" hint-placeholder-val="{{ true }}">
+        <div style="overflow-x:auto">
+          <div role="table" aria-label="Itens em uso" style="min-width:880px">
+            <div class="thead g-uso" role="row">
+              <div role="columnheader">Item</div>
+              <div role="columnheader">Quem retirou</div>
+              <div role="columnheader">Retirado em</div>
+              <div role="columnheader">Prazo</div>
+              <div role="columnheader">Situação</div>
+              <div role="columnheader">Ação</div>
+            </div>
+            <sc-for list="{{ emUsoRows }}" as="r" hint-placeholder-count="2">
+              <div class="trow g-uso" role="row">
+                <div role="cell">
+                  <div style="font-weight:600">{{ r.nome }}</div>
+                  <div class="hint">{{ r.codigo }}</div>
+                </div>
+                <div role="cell">
+                  <div>{{ r.pessoa }}</div>
+                  <div class="hint">{{ r.setor }}</div>
+                </div>
+                <div role="cell">{{ r.retirada }}</div>
+                <div role="cell">{{ r.prazo }}</div>
+                <div role="cell"><span class="{{ r.badge }}">{{ r.label }}</span></div>
+                <div role="cell"><button type="button" class="btn2" onClick="{{ r.devolver }}">Registrar devolução</button></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        </sc-if>
+        <sc-if value="{{ noEmUso }}" hint-placeholder-val="{{ false }}">
+          <p class="hint" style="padding:0 20px 20px">Nenhum item em uso no momento.</p>
+        </sc-if>
+      </section>
+
+      <section class="card" style="padding:16px 20px 8px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-bottom:8px">
+          <h2 style="font-size:18px">Últimas movimentações</h2>
+          <button type="button" class="btn2" onClick="{{ goHistorico }}">Ver histórico completo</button>
+        </div>
+        <div>
+          <sc-for list="{{ recentEvents }}" as="e" hint-placeholder-count="4">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 0;border-top:1px solid #ECEEEA">
+              <span class="{{ e.badge }}" style="min-width:84px;justify-content:flex-start"><span>{{ e.kindLabel }}</span></span>
+              <span style="flex:1 1 240px;min-width:0">
+                <span style="font-weight:600">{{ e.item }}</span>
+                <span class="hint"> · </span>
+                <span class="hint">{{ e.quem }}</span>
+              </span>
+              <span class="hint">{{ e.when }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isRetirada }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <header>
+        <h1 style="font-size:28px">Nova retirada</h1>
+        <p style="margin-top:4px;color:#5B6460">Registre quem está levando o item. A data e o horário da retirada são gravados automaticamente.</p>
+      </header>
+      <div class="card" style="padding:24px;max-width:780px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:12px 14px;background:#EAF3F2;border-radius:8px">
+          <span style="font-size:13px;color:#3A4440">Data e horário do registro (automático)</span>
+          <strong>{{ nowLabel }}</strong>
+        </div>
+
+        <div class="fld">
+          <span class="lbl">1. Qual item está sendo retirado?</span>
+          <input class="inp" type="search" placeholder="Buscar por nome, código, SS ou patrimônio" aria-label="Buscar item" value="{{ rtBusca }}" onChange="{{ rtSetBusca }}">
+          <div role="group" aria-label="Itens disponíveis" style="display:flex;flex-direction:column;gap:8px;max-height:288px;overflow-y:auto;padding:2px">
+            <sc-for list="{{ rtItems }}" as="it" hint-placeholder-count="3">
+              <button type="button" class="{{ it.cls }}" aria-pressed="{{ it.pressed }}" onClick="{{ it.pick }}">
+                <span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px">
+                  <span style="display:flex;flex-direction:column;gap:2px">
+                    <span style="font-weight:600">{{ it.nome }}</span>
+                    <span class="hint">{{ it.sub }}</span>
+                  </span>
+                  <span class="hint">{{ it.disp }}</span>
+                </span>
+              </button>
+            </sc-for>
+            <sc-if value="{{ rtNoItems }}" hint-placeholder-val="{{ false }}">
+              <p class="hint" style="padding:8px 2px">Nenhum item disponível com essa busca.</p>
+            </sc-if>
+          </div>
+        </div>
+
+        <div class="fld">
+          <span class="lbl">2. Quem está retirando?</span>
+          <div role="group" aria-label="Pessoas" style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ rtPessoas }}" as="pe" hint-placeholder-count="4">
+              <button type="button" class="{{ pe.cls }}" aria-pressed="{{ pe.pressed }}" onClick="{{ pe.pick }}">{{ pe.nome }}</button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ rtOutra }}" hint-placeholder-val="{{ false }}">
+            <input class="inp" type="text" placeholder="Nome completo de quem está retirando" aria-label="Nome de quem está retirando" value="{{ rtOutroNome }}" onChange="{{ rtSetOutro }}">
+          </sc-if>
+          <sc-if value="{{ rtHasSetor }}" hint-placeholder-val="{{ false }}">
+            <span class="hint">{{ rtSetor }}</span>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{ rtCons }}" hint-placeholder-val="{{ false }}">
+          <div class="fld" style="max-width:260px">
+            <label class="lbl" for="rt-qtd">3. Quantidade retirada</label>
+            <input id="rt-qtd" class="inp" type="number" min="1" value="{{ rtQtd }}" onChange="{{ rtSetQtd }}">
+            <span class="hint">{{ rtStockLabel }}</span>
+            <sc-if value="{{ rtQtdErr }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:13px;font-weight:600;color:#8A1F1F">A quantidade é maior que o estoque.</span>
+            </sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ rtRet }}" hint-placeholder-val="{{ false }}">
+          <div class="fld">
+            <span class="lbl">3. Prazo para devolução</span>
+            <div role="group" aria-label="Prazo para devolução" style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ rtPrazoOpts }}" as="po" hint-placeholder-count="2">
+                <button type="button" class="{{ po.cls }}" aria-pressed="{{ po.pressed }}" onClick="{{ po.pick }}">{{ po.label }}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ rtComPrazo }}" hint-placeholder-val="{{ true }}">
+              <div class="fld" style="max-width:260px">
+                <label class="lbl" for="rt-prazo">Data limite</label>
+                <input id="rt-prazo" class="inp" type="date" value="{{ rtPrazo }}" onChange="{{ rtSetPrazo }}">
+                <span class="hint">Depois dessa data o item aparece como atrasado.</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ rtSemPrazo }}" hint-placeholder-val="{{ false }}">
+              <span class="hint">O item fica como "Em uso" até ser devolvido, sem aviso de atraso.</span>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <div class="fld">
+          <label class="lbl" for="rt-fin">Finalidade ou local de uso (opcional)</label>
+          <input id="rt-fin" class="inp" type="text" placeholder="Ex.: reparo do telhado, bloco B" value="{{ rtFinalidade }}" onChange="{{ rtSetFin }}">
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btn" disabled="{{ rtBlocked }}" onClick="{{ confirmRetirada }}">Confirmar retirada</button>
+          <button type="button" class="btn2" onClick="{{ goPainel }}">Cancelar</button>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isDevolucao }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <header>
+        <h1 style="font-size:28px">Registrar devolução</h1>
+        <p style="margin-top:4px;color:#5B6460">Escolha o item que voltou, confira quem retirou e anote em que condição ele foi devolvido.</p>
+      </header>
+      <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+        <section style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:10px">
+          <h2 style="font-size:16px">Itens em uso</h2>
+          <sc-for list="{{ dvList }}" as="r" hint-placeholder-count="2">
+            <button type="button" class="{{ r.cls }}" aria-pressed="{{ r.pressed }}" onClick="{{ r.pick }}">
+              <span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px">
+                <span style="display:flex;flex-direction:column;gap:2px">
+                  <span style="font-weight:600">{{ r.nome }}</span>
+                  <span class="hint">{{ r.sub }}</span>
+                </span>
+                <span class="{{ r.badge }}">{{ r.label }}</span>
+              </span>
+            </button>
+          </sc-for>
+          <sc-if value="{{ noEmUso }}" hint-placeholder-val="{{ false }}">
+            <p class="hint">Nenhum item em uso no momento.</p>
+          </sc-if>
+        </section>
+
+        <section class="card" style="flex:1.4 1 380px;min-width:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:22px">
+          <sc-if value="{{ dvNone }}" hint-placeholder-val="{{ false }}">
+            <p style="color:#5B6460">Selecione um item da lista para registrar a devolução.</p>
+          </sc-if>
+          <sc-if value="{{ dvHas }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:22px">
+              <div style="display:flex;flex-wrap:wrap;gap:16px 32px">
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:160px">
+                  <span class="hint">Item</span>
+                  <span style="font-weight:600">{{ dvNome }}</span>
+                  <span class="hint">{{ dvCodigo }}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:160px">
+                  <span class="hint">Quem retirou</span>
+                  <span style="font-weight:600">{{ dvPessoa }}</span>
+                  <span class="hint">{{ dvSetor }}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:160px">
+                  <span class="hint">Retirado em</span>
+                  <span style="font-weight:600">{{ dvRetirada }}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;min-width:160px">
+                  <span class="hint">Prazo de devolução</span>
+                  <span style="font-weight:600">{{ dvPrazo }}</span>
+                  <span class="{{ dvBadge }}" style="align-self:flex-start">{{ dvBadgeLabel }}</span>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:12px 14px;background:#EAF3F2;border-radius:8px">
+                <span style="font-size:13px;color:#3A4440">Data e horário da devolução (automático)</span>
+                <strong>{{ nowLabel }}</strong>
+              </div>
+
+              <div class="fld">
+                <span class="lbl">Condição do item na devolução</span>
+                <div role="group" aria-label="Condição do item" style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ dvConds }}" as="c" hint-placeholder-count="3">
+                    <button type="button" class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}">{{ c.label }}</button>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ dvDanificado }}" hint-placeholder-val="{{ false }}">
+                  <span class="hint">O item ficará como "Em manutenção" até ser liberado na tela Itens.</span>
+                </sc-if>
+              </div>
+
+              <div class="fld">
+                <label class="lbl" for="dv-obs">Observações da devolução</label>
+                <textarea id="dv-obs" class="inp" placeholder="Ex.: disco da serra com um dente quebrado" value="{{ dvObs }}" onChange="{{ dvSetObs }}"></textarea>
+              </div>
+
+              <div class="fld" style="max-width:320px">
+                <label class="lbl" for="dv-rec">Recebido por</label>
+                <input id="dv-rec" class="inp" type="text" value="{{ dvRecebido }}" onChange="{{ dvSetRecebido }}">
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:12px">
+                <button type="button" class="btn" onClick="{{ confirmDevolucao }}">Confirmar devolução</button>
+                <button type="button" class="btn2" onClick="{{ goPainel }}">Cancelar</button>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isEntrada }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <header>
+        <h1 style="font-size:28px">Entrada de estoque</h1>
+        <p style="margin-top:4px;color:#5B6460">Repor a quantidade de um consumível ou cadastrar um item novo, seja ele consumível ou uma máquina.</p>
+      </header>
+      <div class="card" style="padding:24px;max-width:780px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+        <div role="group" aria-label="Tipo de entrada" style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ enTabs }}" as="t" hint-placeholder-count="2">
+            <button type="button" class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button>
+          </sc-for>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:12px 14px;background:#EAF3F2;border-radius:8px">
+          <span style="font-size:13px;color:#3A4440">Data e horário do registro (automático)</span>
+          <strong>{{ nowLabel }}</strong>
+        </div>
+
+        <sc-if value="{{ enRepor }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:24px">
+            <div class="fld">
+              <span class="lbl">1. Qual consumível chegou?</span>
+              <div role="group" aria-label="Consumíveis" style="display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ enItems }}" as="it" hint-placeholder-count="3">
+                  <button type="button" class="{{ it.cls }}" aria-pressed="{{ it.pressed }}" onClick="{{ it.pick }}">
+                    <span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px">
+                      <span style="display:flex;flex-direction:column;gap:2px">
+                        <span style="font-weight:600">{{ it.nome }}</span>
+                        <span class="hint">{{ it.sub }}</span>
+                      </span>
+                      <span class="hint">{{ it.disp }}</span>
+                    </span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+            <div class="fld" style="max-width:260px">
+              <label class="lbl" for="en-qtd">2. Quantidade que entrou</label>
+              <input id="en-qtd" class="inp" type="number" min="1" value="{{ enQtd }}" onChange="{{ enSetQtd }}">
+            </div>
+            <div class="fld">
+              <label class="lbl" for="en-ori">Origem ou nota fiscal (opcional)</label>
+              <input id="en-ori" class="inp" type="text" placeholder="Ex.: NF 4821, fornecedor Parafusos Sul" value="{{ enOrigem }}" onChange="{{ enSetOrigem }}">
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ enNovo }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:24px">
+            <div class="fld">
+              <label class="lbl" for="en-nome">1. Nome do item</label>
+              <input id="en-nome" class="inp" type="text" placeholder="Ex.: Lixadeira orbital" value="{{ enNome }}" onChange="{{ enSetNome }}">
+            </div>
+            <div class="fld">
+              <span class="lbl">2. Tipo do item</span>
+              <div role="group" aria-label="Tipo do item" style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{ enTipos }}" as="tp" hint-placeholder-count="2">
+                  <button type="button" class="{{ tp.cls }}" aria-pressed="{{ tp.pressed }}" onClick="{{ tp.pick }}">{{ tp.label }}</button>
+                </sc-for>
+              </div>
+              <span class="hint">Consumíveis têm quantidade e dão baixa. Retornáveis são retirados e precisam voltar.</span>
+            </div>
+            <sc-if value="{{ enNovoCons }}" hint-placeholder-val="{{ true }}">
+              <div class="fld" style="max-width:260px">
+                <label class="lbl" for="en-qtd2">3. Quantidade inicial</label>
+                <input id="en-qtd2" class="inp" type="number" min="1" value="{{ enQtd }}" onChange="{{ enSetQtd }}">
+              </div>
+            </sc-if>
+            <div style="display:flex;flex-wrap:wrap;gap:16px">
+              <div class="fld" style="flex:1 1 220px">
+                <label class="lbl" for="en-cat">Categoria</label>
+                <input id="en-cat" class="inp" type="text" placeholder="Ex.: Ferramentas" value="{{ enCategoria }}" onChange="{{ enSetCategoria }}">
+              </div>
+              <div class="fld" style="flex:1 1 220px">
+                <label class="lbl" for="en-loc">Onde fica guardado</label>
+                <input id="en-loc" class="inp" type="text" placeholder="Ex.: Prateleira A4" value="{{ enLocal }}" onChange="{{ enSetLocal }}">
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:16px">
+              <div class="fld" style="flex:1 1 220px">
+                <label class="lbl" for="en-ss">SS (identificador)</label>
+                <input id="en-ss" class="inp" type="text" placeholder="Ex.: SS-48213" value="{{ enSs }}" onChange="{{ enSetSs }}">
+              </div>
+              <div class="fld" style="flex:1 1 220px">
+                <label class="lbl" for="en-pat">Patrimônio</label>
+                <input id="en-pat" class="inp" type="text" placeholder="Ex.: 004512" value="{{ enPat }}" onChange="{{ enSetPat }}">
+              </div>
+            </div>
+            <sc-if value="{{ hasEnDup }}" hint-placeholder-val="{{ false }}">
+              <span role="alert" style="font-size:13px;font-weight:600;color:#8A1F1F">{{ enDup }}</span>
+            </sc-if>
+            <span class="hint">SS e patrimônio são opcionais, mas não podem se repetir entre itens. O código do item é gerado automaticamente.</span>
+          </div>
+        </sc-if>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btn" disabled="{{ enBlocked }}" onClick="{{ confirmEntrada }}">Registrar entrada</button>
+          <button type="button" class="btn2" onClick="{{ goPainel }}">Cancelar</button>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isItens }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+        <div>
+          <h1 style="font-size:28px">Itens</h1>
+          <p style="margin-top:4px;color:#5B6460"><span>{{ itemCount }}</span></p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btn" onClick="{{ goEntrada }}">Nova entrada</button>
+        </div>
+      </header>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <div style="flex:1 1 280px;max-width:420px">
+          <input class="inp" type="search" placeholder="Buscar por nome, código, SS ou patrimônio" aria-label="Buscar item" value="{{ busca }}" onChange="{{ setBusca }}">
+        </div>
+        <div role="group" aria-label="Filtro por tipo" style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ fItens }}" as="f" hint-placeholder-count="3">
+            <button type="button" class="{{ f.cls }}" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}">{{ f.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <section class="card" style="overflow:hidden">
+        <div style="overflow-x:auto">
+          <div role="table" aria-label="Lista de itens" style="min-width:1500px">
+            <div class="thead g-itens" role="row">
+              <div role="columnheader">Código</div>
+              <div role="columnheader">Item</div>
+              <div role="columnheader">Identificação</div>
+              <div role="columnheader">Categoria</div>
+              <div role="columnheader">Tipo</div>
+              <div role="columnheader">Quantidade</div>
+              <div role="columnheader">Local</div>
+              <div role="columnheader">Situação</div>
+              <div role="columnheader">Ação</div>
+            </div>
+            <sc-for list="{{ itemRows }}" as="r" hint-placeholder-count="4">
+              <div class="trow g-itens" role="row">
+                <div role="cell" style="font-weight:600">{{ r.codigo }}</div>
+                <div role="cell" style="font-weight:600">{{ r.nome }}</div>
+                <div role="cell" style="font-size:13.5px;line-height:1.5">
+                  <div><span class="hint">SS </span><span>{{ r.ss }}</span></div>
+                  <div><span class="hint">Patrimônio </span><span>{{ r.pat }}</span></div>
+                </div>
+                <div role="cell">{{ r.categoria }}</div>
+                <div role="cell">{{ r.tipoLabel }}</div>
+                <div role="cell">{{ r.qtdLabel }}</div>
+                <div role="cell">{{ r.local }}</div>
+                <div role="cell"><span class="{{ r.badge }}">{{ r.label }}</span></div>
+                <div role="cell" style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-if value="{{ r.canRelease }}" hint-placeholder-val="{{ false }}">
+                    <button type="button" class="btn2" onClick="{{ r.release }}">Liberar</button>
+                  </sc-if>
+                  <button type="button" class="btn2" aria-label="{{ r.editLabel }}" onClick="{{ r.edit }}">Editar</button>
+                  <button type="button" class="btn2 dng" aria-label="{{ r.removeLabel }}" onClick="{{ r.remove }}">Remover</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ noItemRows }}" hint-placeholder-val="{{ false }}">
+          <p class="hint" style="padding:16px 20px">Nenhum item encontrado.</p>
+        </sc-if>
+      </section>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isHistorico }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <header>
+        <h1 style="font-size:28px">Histórico</h1>
+        <p style="margin-top:4px;color:#5B6460">Todas as entradas, retiradas e devoluções, da mais recente para a mais antiga.</p>
+      </header>
+        <div style="max-width:520px">
+          <input class="inp" type="search" placeholder="Buscar por nome, patrimônio ou SS" aria-label="Buscar no histórico por nome, patrimônio ou SS" value="{{ hBusca }}" onChange="{{ hSetBusca }}">
+        </div>
+      <div role="group" aria-label="Filtro por movimentação" style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{ hFiltros }}" as="f" hint-placeholder-count="4">
+          <button type="button" class="{{ f.cls }}" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}">{{ f.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+        <button type="button" class="btn2" role="checkbox" aria-checked="{{ histAllSelected }}" onClick="{{ histToggleAll }}">{{ histAllLabel }}</button>
+        <button type="button" class="btnd" disabled="{{ histNoSelection }}" onClick="{{ histRemoveSelected }}">Remover selecionados</button>
+        <span class="hint">{{ histSelectedCount }}</span>
+      </div>
+      <section class="card" style="overflow:hidden">
+        <div style="overflow-x:auto">
+          <div role="table" aria-label="Histórico de movimentações" style="min-width:1200px">
+            <div class="thead g-hist" role="row">
+              <div role="columnheader" aria-label="Selecionar"></div>
+              <div role="columnheader">Data e hora</div>
+              <div role="columnheader">Movimentação</div>
+              <div role="columnheader">Item</div>
+              <div role="columnheader">Pessoa</div>
+              <div role="columnheader">Qtd.</div>
+              <div role="columnheader">Detalhes</div>
+              <div role="columnheader">Ação</div>
+            </div>
+            <sc-for list="{{ histRows }}" as="h" hint-placeholder-count="5">
+              <div class="trow g-hist" role="row">
+                <div role="cell"><button type="button" class="btn2" role="checkbox" aria-label="{{ h.selectLabel }}" aria-checked="{{ h.selected }}" onClick="{{ h.toggleSelect }}">{{ h.checkLabel }}</button></div>
+                <div role="cell">{{ h.when }}</div>
+                <div role="cell"><span class="{{ h.badge }}">{{ h.kindLabel }}</span></div>
+                <div role="cell">
+                  <div style="font-weight:600">{{ h.item }}</div>
+                  <div class="hint">{{ h.codigo }}</div>
+                </div>
+                <div role="cell">{{ h.quem }}</div>
+                <div role="cell" style="font-weight:600">{{ h.qtd }}</div>
+                <div role="cell">{{ h.detalhe }}</div>
+                <div role="cell" style="display:flex;flex-wrap:wrap;gap:8px">
+                  <button type="button" class="btn2" aria-label="{{ h.editLabel }}" onClick="{{ h.edit }}">Editar</button>
+                  <button type="button" class="btn2 dng" aria-label="{{ h.removeLabel }}" onClick="{{ h.remove }}">Remover</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ noHist }}" hint-placeholder-val="{{ false }}">
+          <p class="hint" style="padding:16px 20px">Nenhuma movimentação nesse filtro.</p>
+        </sc-if>
+      </section>
+      <section class="card" style="overflow:hidden">
+        <div style="padding:16px 20px;border-bottom:1px solid #DADCD6">
+          <h2 style="font-size:18px">Removidos recentemente</h2>
+          <p class="hint" style="margin-top:4px">Os registros ficam disponíveis para restauração por dois dias; depois são removidos permanentemente.</p>
+        </div>
+        <div style="overflow-x:auto">
+          <div role="table" aria-label="Registros removidos do histórico" style="min-width:900px">
+            <div class="thead" style="display:grid;grid-template-columns:150px minmax(0,2fr) minmax(0,1.5fr) 190px 120px">
+              <div role="columnheader">Data e hora</div>
+              <div role="columnheader">Item</div>
+              <div role="columnheader">Pessoa</div>
+              <div role="columnheader">Disponível até</div>
+              <div role="columnheader">Ação</div>
+            </div>
+            <sc-for list="{{ histRemovedRows }}" as="h" hint-placeholder-count="3">
+              <div class="trow" style="display:grid;grid-template-columns:150px minmax(0,2fr) minmax(0,1.5fr) 190px 120px">
+                <div role="cell">{{ h.when }}</div>
+                <div role="cell"><div style="font-weight:600">{{ h.item }}</div><div class="hint">{{ h.kindLabel }} · {{ h.codigo }}</div></div>
+                <div role="cell">{{ h.quem }}</div>
+                <div role="cell">{{ h.expires }}</div>
+                <div role="cell"><button type="button" class="btn2" aria-label="{{ h.restoreLabel }}" onClick="{{ h.restore }}">Restaurar</button></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ noHistRemoved }}" hint-placeholder-val="{{ false }}">
+          <p class="hint" style="padding:16px 20px">Nenhum registro removido.</p>
+        </sc-if>
+      </section>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isEntregas }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <header>
+        <h1 style="font-size:28px">Entrega de relatórios</h1>
+        <p style="margin-top:4px;color:#5B6460">Registre o que foi entregue, para quem e quando: recibos de abastecimento, ordens de serviço e relatórios de preventivas.</p>
+      </header>
+
+      <div class="card" style="padding:24px;max-width:780px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+        <div class="fld">
+          <span class="lbl">1. O que foi entregue?</span>
+          <div role="group" aria-label="O que foi entregue" style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ egTipos }}" as="t" hint-placeholder-count="3">
+              <button type="button" class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">{{ t.label }}</button>
+            </sc-for>
+          </div>
+          <span class="hint">Marque tudo o que foi entregue de uma vez.</span>
+        </div>
+
+        <div class="fld">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px">
+            <span class="lbl">2. Para quem foi entregue?</span>
+            <button type="button" class="btn2" onClick="{{ openPessoas }}">Editar pessoas</button>
+          </div>
+          <div role="group" aria-label="Pessoas" style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ egPessoas }}" as="pe" hint-placeholder-count="4">
+              <button type="button" class="{{ pe.cls }}" aria-pressed="{{ pe.pressed }}" onClick="{{ pe.pick }}">{{ pe.nome }}</button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ egOutra }}" hint-placeholder-val="{{ false }}">
+            <input class="inp" type="text" placeholder="Nome completo de quem recebeu" aria-label="Nome de quem recebeu" value="{{ egOutroNome }}" onChange="{{ egSetOutro }}">
+          </sc-if>
+          <sc-if value="{{ egHasSetor }}" hint-placeholder-val="{{ false }}">
+            <span class="hint">{{ egSetor }}</span>
+          </sc-if>
+        </div>
+
+        <div class="fld">
+          <label class="lbl" for="eg-when">3. Data e hora da entrega</label>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+            <input id="eg-when" class="inp" type="datetime-local" style="width:auto;flex:0 1 260px" value="{{ egWhen }}" onChange="{{ egSetWhen }}">
+            <button type="button" class="btn2" onClick="{{ egUsarAgora }}">Usar agora</button>
+          </div>
+          <span class="hint">Já vem preenchida com o momento atual. Mude só se a entrega foi em outro horário.</span>
+        </div>
+
+        <div class="fld">
+          <label class="lbl" for="eg-obs">4. Observação (opcional)</label>
+          <textarea id="eg-obs" class="inp" placeholder="Ex.: entregue em mãos, pediu segunda via" value="{{ egObs }}" onChange="{{ egSetObs }}"></textarea>
+        </div>
+
+        <sc-if value="{{ hasEgErr }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="font-size:14px;font-weight:600;color:#8A1F1F">{{ egErr }}</p>
+        </sc-if>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btn" disabled="{{ egBlocked }}" onClick="{{ confirmEntrega }}">Registrar entrega</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px">
+        <h2 style="font-size:18px">Entregas registradas</h2>
+        <span class="hint">{{ egCount }}</span>
+      </div>
+      <div role="group" aria-label="Filtro por tipo de entrega" style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{ egFiltros }}" as="f" hint-placeholder-count="4">
+          <button type="button" class="{{ f.cls }}" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}">{{ f.label }}</button>
+        </sc-for>
+      </div>
+      <section class="card" style="overflow:hidden">
+        <div style="overflow-x:auto">
+          <div role="table" aria-label="Entregas de relatórios" style="min-width:820px">
+            <div class="thead g-ent" role="row">
+              <div role="columnheader">Data e hora</div>
+              <div role="columnheader">O que foi entregue</div>
+              <div role="columnheader">Entregue para</div>
+              <div role="columnheader">Observação</div>
+            </div>
+            <sc-for list="{{ egRows }}" as="r" hint-placeholder-count="3">
+              <div class="trow g-ent" role="row">
+                <div role="cell">{{ r.when }}</div>
+                <div role="cell" style="font-weight:600;white-space:pre-line">{{ r.oque }}</div>
+                <div role="cell">
+                  <div>{{ r.quem }}</div>
+                  <div class="hint">{{ r.setor }}</div>
+                </div>
+                <div role="cell">{{ r.obs }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ noEgRows }}" hint-placeholder-val="{{ false }}">
+          <p class="hint" style="padding:16px 20px">Nenhuma entrega nesse filtro.</p>
+        </sc-if>
+      </section>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isEstoque }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <header>
+        <h1 style="font-size:28px">Configurações de estoque</h1>
+        <p style="margin-top:4px;color:#5B6460">Defina a quantidade mínima, a prioridade e a data de compra dos itens consumíveis, que são os que têm quantidade em estoque.</p>
+      </header>
+
+      <section class="card" style="padding:24px;max-width:780px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+        <div>
+          <h2 style="font-size:18px">Mínimo para todos os itens</h2>
+          <p class="hint" style="margin-top:4px">Use quando quiser o mesmo mínimo em todos. Para mudar só um item, ajuste direto na lista abaixo.</p>
+        </div>
+        <div class="fld" style="max-width:260px">
+          <label class="lbl" for="es-all">Quantidade mínima</label>
+          <input id="es-all" class="inp" type="number" min="0" value="{{ esAll }}" onChange="{{ esSetAll }}">
+        </div>
+        <sc-if value="{{ esAskConfirm }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="font-size:14px;font-weight:600;color:#7A4A00">{{ esConfirmText }}</p>
+        </sc-if>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <sc-if value="{{ esNoConfirm }}" hint-placeholder-val="{{ true }}">
+            <button type="button" class="btn" disabled="{{ esAllBlocked }}" onClick="{{ esAskAll }}">Aplicar a todos os itens</button>
+          </sc-if>
+          <sc-if value="{{ esAskConfirm }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="btn" onClick="{{ esApplyAll }}">Sim, trocar o mínimo de todos</button>
+            <button type="button" class="btn2" onClick="{{ esCancelAll }}">Cancelar</button>
+          </sc-if>
+        </div>
+      </section>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px">
+        <h2 style="font-size:18px">Itens</h2>
+        <span class="hint">Clique na bandeira para escolher a prioridade. Passou da data para comprar sem marcar como comprado, o sistema avisa.</span>
+      </div>
+      <section class="card" style="overflow:hidden">
+        <div style="overflow-x:auto">
+          <div role="table" aria-label="Configurações de estoque por item" style="min-width:1120px">
+            <div class="thead g-est" role="row">
+              <div role="columnheader">Item</div>
+              <div role="columnheader">Em estoque</div>
+              <div role="columnheader">Mínimo</div>
+              <div role="columnheader">Prioridade</div>
+              <div role="columnheader">Data para comprar</div>
+              <div role="columnheader">Situação</div>
+              <div role="columnheader">Ação</div>
+            </div>
+            <sc-for list="{{ esRows }}" as="r" hint-placeholder-count="3">
+              <div class="trow g-est" role="row">
+                <div role="cell">
+                  <div style="font-weight:600">{{ r.nome }}</div>
+                  <div class="hint">{{ r.codigo }}</div>
+                </div>
+                <div role="cell">
+                  <div style="font-weight:600">{{ r.qtd }}</div>
+                  <div class="hint">{{ r.un }}</div>
+                </div>
+                <div role="cell">
+                  <input class="inp" type="number" min="0" aria-label="{{ r.minAria }}" value="{{ r.minVal }}" onChange="{{ r.setMin }}" onBlur="{{ r.endMin }}">
+                </div>
+                <div role="cell">
+                  <button type="button" class="{{ r.prioCls }}" aria-label="{{ r.prioAria }}" onClick="{{ r.prioOpen }}">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"></path><path d="M5 4h12l-2.5 4L17 12H5"></path></svg>
+                    <span>{{ r.prioLabel }}</span>
+                  </button>
+                </div>
+                <div role="cell">
+                  <input class="inp" type="date" aria-label="{{ r.dataAria }}" value="{{ r.data }}" onChange="{{ r.setData }}">
+                </div>
+                <div role="cell" style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+                  <span class="{{ r.estBadge }}">{{ r.estLabel }}</span>
+                  <sc-if value="{{ r.hasCompra }}" hint-placeholder-val="{{ false }}">
+                    <span class="{{ r.compraBadge }}">{{ r.compraLabel }}</span>
+                  </sc-if>
+                </div>
+                <div role="cell">
+                  <sc-if value="{{ r.hasCompra }}" hint-placeholder-val="{{ false }}">
+                    <button type="button" class="btn2" aria-label="{{ r.compradoAria }}" onClick="{{ r.comprado }}">Marcar como comprado</button>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ esNoRows }}" hint-placeholder-val="{{ false }}">
+          <p class="hint" style="padding:16px 20px">Nenhum item consumível cadastrado.</p>
+        </sc-if>
+      </section>
+    </div>
+    </sc-if>
+
+  </main>
+
+  <sc-if value="{{ hasEd }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:20;background:rgba(20,28,27,0.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="ed-title" class="card" style="width:100%;max-width:560px;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:20px">
+        <div>
+          <h2 id="ed-title" style="font-size:20px">Editar item</h2>
+          <p class="hint" style="margin-top:4px"><span>{{ edResumo }}</span></p>
+        </div>
+        <div class="fld">
+          <label class="lbl" for="ed-nome">Nome do item</label>
+          <input id="ed-nome" class="inp" type="text" value="{{ edNome }}" onChange="{{ edSetNome }}">
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px">
+          <div class="fld" style="flex:1 1 200px">
+            <label class="lbl" for="ed-cat">Categoria</label>
+            <input id="ed-cat" class="inp" type="text" value="{{ edCategoria }}" onChange="{{ edSetCategoria }}">
+          </div>
+          <div class="fld" style="flex:1 1 200px">
+            <label class="lbl" for="ed-loc">Onde fica guardado</label>
+            <input id="ed-loc" class="inp" type="text" value="{{ edLocal }}" onChange="{{ edSetLocal }}">
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px">
+          <div class="fld" style="flex:1 1 200px">
+            <label class="lbl" for="ed-ss">SS (identificador)</label>
+            <input id="ed-ss" class="inp" type="text" value="{{ edSs }}" onChange="{{ edSetSs }}">
+          </div>
+          <div class="fld" style="flex:1 1 200px">
+            <label class="lbl" for="ed-pat">Patrimônio</label>
+            <input id="ed-pat" class="inp" type="text" value="{{ edPat }}" onChange="{{ edSetPat }}">
+          </div>
+        </div>
+        <sc-if value="{{ hasEdDup }}" hint-placeholder-val="{{ false }}">
+          <span role="alert" style="font-size:13px;font-weight:600;color:#8A1F1F">{{ edDup }}</span>
+        </sc-if>
+        <sc-if value="{{ edCons }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:16px">
+            <div class="fld" style="flex:1 1 200px">
+              <label class="lbl" for="ed-min">Estoque mínimo (alerta)</label>
+              <input id="ed-min" class="inp" type="number" min="0" value="{{ edMin }}" onChange="{{ edSetMin }}">
+            </div>
+            <div class="fld" style="flex:1 1 200px">
+              <label class="lbl" for="ed-un">Unidade de medida</label>
+              <input id="ed-un" class="inp" type="text" placeholder="Ex.: caixas, rolos, pares" value="{{ edUn }}" onChange="{{ edSetUn }}">
+            </div>
+          </div>
+          <span class="hint">Para corrigir a quantidade em estoque, use a Entrada de estoque ou a Nova retirada, assim o histórico fica completo.</span>
+        </sc-if>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btn" disabled="{{ edBlocked }}" onClick="{{ saveEdit }}">Salvar alterações</button>
+          <button type="button" class="btn2" onClick="{{ cancelEd }}">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasHe }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:20;background:rgba(20,28,27,0.55);display:flex;padding:16px;box-sizing:border-box;overflow-y:auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="he-title" class="card" style="width:100%;max-width:640px;margin:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:20px">
+        <div>
+          <h2 id="he-title" style="font-size:20px">{{ heTitle }}</h2>
+          <p class="hint" style="margin-top:4px"><span>{{ heResumo }}</span></p>
+        </div>
+
+        <div class="fld" style="max-width:300px">
+          <label class="lbl" for="he-when">{{ heWhenLabel }}</label>
+          <input id="he-when" class="inp" type="datetime-local" value="{{ heWhen }}" onChange="{{ heSetWhen }}">
+        </div>
+
+        <sc-if value="{{ heShowQtd }}" hint-placeholder-val="{{ false }}">
+          <div class="fld" style="max-width:340px">
+            <label class="lbl" for="he-qtd">Quantidade</label>
+            <input id="he-qtd" class="inp" type="number" min="1" value="{{ heQtd }}" onChange="{{ heSetQtd }}">
+            <span class="hint">{{ heQtdHint }}</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ heIsEntrada }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="fld">
+              <label class="lbl" for="he-det">Origem ou detalhes</label>
+              <input id="he-det" class="inp" type="text" value="{{ heDetalhe }}" onChange="{{ heSetDetalhe }}">
+            </div>
+            <div class="fld" style="max-width:320px">
+              <label class="lbl" for="he-por1">Registrado por</label>
+              <input id="he-por1" class="inp" type="text" value="{{ hePor }}" onChange="{{ heSetPor }}">
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ heIsRetirada }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="fld">
+              <span class="lbl">Quem retirou</span>
+              <div role="group" aria-label="Pessoas" style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{ hePessoas }}" as="pe" hint-placeholder-count="4">
+                  <button type="button" class="{{ pe.cls }}" aria-pressed="{{ pe.pressed }}" onClick="{{ pe.pick }}">{{ pe.nome }}</button>
+                </sc-for>
+              </div>
+              <sc-if value="{{ heOutra }}" hint-placeholder-val="{{ false }}">
+                <input class="inp" type="text" placeholder="Nome completo de quem retirou" aria-label="Nome de quem retirou" value="{{ heOutroNome }}" onChange="{{ heSetOutro }}">
+              </sc-if>
+            </div>
+            <sc-if value="{{ hePrazoShow }}" hint-placeholder-val="{{ false }}">
+              <div class="fld">
+                <span class="lbl">Prazo para devolução</span>
+                <div role="group" aria-label="Prazo para devolução" style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ hePrazoOpts }}" as="po" hint-placeholder-count="2">
+                    <button type="button" class="{{ po.cls }}" aria-pressed="{{ po.pressed }}" onClick="{{ po.pick }}">{{ po.label }}</button>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ heComPrazo }}" hint-placeholder-val="{{ true }}">
+                  <div class="fld" style="max-width:260px">
+                    <label class="lbl" for="he-prazo">Data limite</label>
+                    <input id="he-prazo" class="inp" type="date" value="{{ hePrazo }}" onChange="{{ heSetPrazo }}">
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+            <div class="fld">
+              <label class="lbl" for="he-fin">Finalidade ou local de uso</label>
+              <input id="he-fin" class="inp" type="text" value="{{ heFinalidade }}" onChange="{{ heSetFinalidade }}">
+            </div>
+            <div class="fld" style="max-width:320px">
+              <label class="lbl" for="he-por2">Registrado por</label>
+              <input id="he-por2" class="inp" type="text" value="{{ hePor }}" onChange="{{ heSetPor }}">
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ heIsDevolucao }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="fld">
+              <span class="lbl">Condição do item na devolução</span>
+              <div role="group" aria-label="Condição do item" style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{ heConds }}" as="c" hint-placeholder-count="3">
+                  <button type="button" class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}">{{ c.label }}</button>
+                </sc-for>
+              </div>
+              <span class="hint">Mudar para "Danificado" coloca o item em manutenção. Para liberá-lo depois, use o botão Liberar na tela Itens.</span>
+            </div>
+            <div class="fld">
+              <label class="lbl" for="he-obs">Observações da devolução</label>
+              <textarea id="he-obs" class="inp" value="{{ heObs }}" onChange="{{ heSetObs }}"></textarea>
+            </div>
+            <div class="fld" style="max-width:320px">
+              <label class="lbl" for="he-rec">Recebido por</label>
+              <input id="he-rec" class="inp" type="text" value="{{ heRecebido }}" onChange="{{ heSetRecebido }}">
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasHeErr }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="font-size:14px;font-weight:600;color:#8A1F1F">{{ heErr }}</p>
+        </sc-if>
+        <p class="hint">As alterações ficam marcadas como "editado em" no histórico.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btn" disabled="{{ heBlocked }}" onClick="{{ saveHistEdit }}">Salvar alterações</button>
+          <button type="button" class="btn2" onClick="{{ cancelHe }}">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasPp }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:20;background:rgba(20,28,27,0.55);display:flex;padding:16px;box-sizing:border-box;overflow-y:auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="pp-title" class="card" style="width:100%;max-width:640px;margin:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:20px">
+        <div>
+          <h2 id="pp-title" style="font-size:20px">Editar pessoas</h2>
+          <p class="hint" style="margin-top:4px">Mude o nome ou o setor, remova ou adicione pessoas. A lista vale para todo o sistema, inclusive a Nova retirada.</p>
+        </div>
+
+        <div style="display:flex;flex-direction:column">
+          <sc-for list="{{ ppRows }}" as="r" hint-placeholder-count="4">
+            <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid #ECEEEA">
+              <sc-if value="{{ r.active }}" hint-placeholder-val="{{ true }}">
+                <input class="inp" style="flex:2 1 180px;width:auto" type="text" aria-label="{{ r.nomeAria }}" value="{{ r.nome }}" onChange="{{ r.setNome }}">
+                <input class="inp" style="flex:1 1 140px;width:auto" type="text" placeholder="Setor" aria-label="{{ r.setorAria }}" value="{{ r.setor }}" onChange="{{ r.setSetor }}">
+                <button type="button" class="btn2 dng" aria-label="{{ r.removeAria }}" onClick="{{ r.remove }}">Remover</button>
+              </sc-if>
+              <sc-if value="{{ r.removed }}" hint-placeholder-val="{{ false }}">
+                <span style="flex:1 1 220px;min-width:0">
+                  <span style="text-decoration:line-through;color:#5B6460">{{ r.nome }}</span>
+                  <span class="hint"> · será removida ao salvar</span>
+                </span>
+                <button type="button" class="btn2" aria-label="{{ r.undoAria }}" onClick="{{ r.undo }}">Desfazer</button>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+        <div class="fld" style="border-top:1px solid #DADCD6;padding-top:16px">
+          <span class="lbl">Adicionar pessoa</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center">
+            <input class="inp" style="flex:2 1 180px;width:auto" type="text" placeholder="Nome da nova pessoa" aria-label="Nome da nova pessoa" value="{{ ppNovoNome }}" onChange="{{ ppSetNovoNome }}">
+            <input class="inp" style="flex:1 1 140px;width:auto" type="text" placeholder="Setor (opcional)" aria-label="Setor da nova pessoa" value="{{ ppNovoSetor }}" onChange="{{ ppSetNovoSetor }}">
+            <button type="button" class="btn2" onClick="{{ ppAdd }}">Adicionar</button>
+          </div>
+        </div>
+
+        <p class="hint">Ao mudar um nome, as retiradas e entregas antigas dessa pessoa passam a mostrar o novo nome. Quem for removido continua aparecendo no histórico.</p>
+        <sc-if value="{{ hasPpErr }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="font-size:14px;font-weight:600;color:#8A1F1F">{{ ppErr }}</p>
+        </sc-if>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btn" disabled="{{ ppBlocked }}" onClick="{{ savePessoas }}">Salvar alterações</button>
+          <button type="button" class="btn2" onClick="{{ cancelPp }}">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasPrio }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:20;background:rgba(20,28,27,0.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="pr-title" class="card" style="width:100%;max-width:480px;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:16px">
+        <div>
+          <h2 id="pr-title" style="font-size:20px">Prioridade do item</h2>
+          <p class="hint" style="margin-top:4px">{{ prioItemNome }}</p>
+        </div>
+        <div role="group" aria-label="Nível de prioridade" style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ prioOpts }}" as="o" hint-placeholder-count="3">
+            <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}">
+              <span style="display:flex;flex-direction:column;gap:2px">
+                <span style="font-weight:600">{{ o.label }}</span>
+                <span class="hint">{{ o.desc }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+        <div>
+          <button type="button" class="btn2" onClick="{{ closePrio }}">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasDel }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:20;background:rgba(20,28,27,0.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="del-title" class="card" style="width:100%;max-width:480px;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:16px">
+        <h2 id="del-title" style="font-size:20px">Remover este item?</h2>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-weight:600">{{ delNome }}</span>
+          <span class="hint">{{ delCodigo }}</span>
+        </div>
+        <p style="color:#3A4440">O item sai da lista e deixa de aparecer nas retiradas e entradas. O histórico de movimentações anteriores é mantido.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" class="btnd" onClick="{{ confirmDel }}">Remover item</button>
+          <button type="button" class="btn2" onClick="{{ cancelDel }}">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div role="status" aria-live="polite" style="position:fixed;left:0;right:0;bottom:20px;z-index:30;display:flex;justify-content:center;padding:0 16px;pointer-events:none">
+    <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+      <div style="pointer-events:auto;max-width:560px;background:#141C1B;color:#FFFFFF;padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(20,28,27,0.25)">{{ toast }}</div>
+    </sc-if>
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":860}}'>
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    const now = Date.now();
+    const H = 3600000;
+    const D = 24 * H;
+    this.state = {
+      screen: 'painel',
+      seq: 100,
+      items: [
+        { id: 'i1', codigo: 'EQ-001', nome: 'Furadeira de impacto 800W', categoria: 'Ferramentas', tipo: 'retornavel', local: 'Prateleira A2', ss: 'SS-48213', patrimonio: '004512', manut: false },
+        { id: 'i2', codigo: 'EQ-002', nome: 'Serra circular', categoria: 'Ferramentas', tipo: 'retornavel', local: 'Prateleira A3', ss: 'SS-77120', patrimonio: '004513', manut: true },
+        { id: 'i3', codigo: 'EQ-003', nome: 'Roçadeira costal', categoria: 'Máquinas', tipo: 'retornavel', local: 'Galpão 1', ss: 'SS-30981', patrimonio: '003877', manut: false },
+        { id: 'i4', codigo: 'EQ-004', nome: 'Notebook Dell Latitude', categoria: 'Informática', tipo: 'retornavel', local: 'Armário 2', ss: 'SS-91544', patrimonio: '006201', manut: false },
+        { id: 'i5', codigo: 'EQ-005', nome: 'Escada extensível 6 m', categoria: 'Equipamentos', tipo: 'retornavel', local: 'Galpão 1', ss: '', patrimonio: '002140', manut: false },
+        { id: 'i6', codigo: 'CS-101', nome: 'Luva de proteção', categoria: 'EPI', tipo: 'consumivel', qtd: 48, min: 20, un: 'pares', local: 'Prateleira B1', manut: false, prio: 'media', compraAte: '' },
+        { id: 'i7', codigo: 'CS-102', nome: 'Parafuso 6x40 (caixa)', categoria: 'Fixação', tipo: 'consumivel', qtd: 12, min: 5, un: 'caixas', local: 'Prateleira C4', manut: false, prio: 'baixa', compraAte: '' },
+        { id: 'i8', codigo: 'CS-103', nome: 'Fita isolante', categoria: 'Elétrica', tipo: 'consumivel', qtd: 4, min: 6, un: 'rolos', local: 'Prateleira C1', manut: false, prio: 'alta', compraAte: this.isoDate(now - 2 * D) }
+      ],
+      pessoas: [
+        { id: 'p1', nome: 'Ana Souza', setor: 'Manutenção' },
+        { id: 'p2', nome: 'Carlos Lima', setor: 'Obras' },
+        { id: 'p3', nome: 'Marina Rocha', setor: 'Administrativo' },
+        { id: 'p4', nome: 'João Pereira', setor: 'Produção' }
+      ],
+      movs: [
+        { id: 'm1', itemId: 'i1', tipo: 'retirada', pessoa: 'Ana Souza', setor: 'Manutenção', qtd: 1, em: now - 5 * H, prazo: now + 6 * H, finalidade: 'Reparo do telhado, bloco B', retornavel: true, devolvidoEm: null, condicao: '', obs: '', recebidoPor: '', por: 'Operador 1' },
+        { id: 'm2', itemId: 'i3', tipo: 'retirada', pessoa: 'Carlos Lima', setor: 'Obras', qtd: 1, em: now - 3 * D, prazo: now - 1 * D, finalidade: 'Limpeza do terreno', retornavel: true, devolvidoEm: null, condicao: '', obs: '', recebidoPor: '', por: 'Operador 2' },
+        { id: 'm3', itemId: 'i4', tipo: 'retirada', pessoa: 'Marina Rocha', setor: 'Administrativo', qtd: 1, em: now - 2 * D, prazo: now - 1 * D, finalidade: 'Reunião externa', retornavel: true, devolvidoEm: now - 1 * D - 2 * H, condicao: 'ok', obs: '', recebidoPor: 'Operador 2', por: 'Operador 1' },
+        { id: 'm4', itemId: 'i2', tipo: 'retirada', pessoa: 'João Pereira', setor: 'Produção', qtd: 1, em: now - 2 * D - 3 * H, prazo: now - 1 * D, finalidade: 'Corte de madeira', retornavel: true, devolvidoEm: now - 1 * D - 1 * H, condicao: 'danificado', obs: 'Disco com um dente quebrado.', recebidoPor: 'Operador 2', por: 'Operador 1' },
+        { id: 'm5', itemId: 'i6', tipo: 'retirada', pessoa: 'João Pereira', setor: 'Produção', qtd: 4, em: now - 1 * D - 2 * H, prazo: null, finalidade: '', retornavel: false, devolvidoEm: null, condicao: '', obs: '', recebidoPor: '', por: 'Operador 2' },
+        { id: 'm6', itemId: 'i7', tipo: 'entrada', qtd: 6, em: now - 4 * D, por: 'Operador 2', detalhe: 'Origem: NF 4821' }
+      ],
+      rt: this.emptyRt(),
+      dv: { movId: '', condicao: 'ok', obs: '', recebidoPor: 'Operador 1' },
+      en: this.emptyEn(),
+      busca: '',
+      filtro: 'todos',
+      hFiltro: 'todos',
+      hBusca: '',
+      histRemoved: [],
+      histSelected: [],
+      ed: null,
+      delId: '',
+      he: null,
+      eg: this.emptyEg(),
+      egFiltro: 'todos',
+      pp: null,
+      prioId: '',
+      minDraft: {},
+      esAll: '',
+      esConfirm: false,
+      entregas: [
+        { id: 'e1', tipos: ['recibo'], pessoa: 'Ana Souza', setor: 'Manutenção', em: now - 2 * H, obs: '' },
+        { id: 'e2', tipos: ['os', 'preventiva'], pessoa: 'Carlos Lima', setor: 'Obras', em: now - 1 * D - 3 * H, obs: 'Entregue em mãos.' },
+        { id: 'e3', tipos: ['preventiva'], pessoa: 'João Pereira', setor: 'Produção', em: now - 4 * D, obs: '' }
+      ],
+      toast: ''
+    };
+    this.storageKey = 'sistema-controle:state:v1';
+    this.storageReady = true;
+    this.restoreData();
+  }
+
+  restoreData() {
+    try {
+      const raw = window.localStorage.getItem(this.storageKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.items) || !Array.isArray(saved.pessoas) ||
+          !Array.isArray(saved.movs) || !Array.isArray(saved.entregas) ||
+          !Number.isInteger(saved.seq) || saved.seq < 0) {
+        throw new Error('Os dados salvos estão em um formato inválido.');
+      }
+      this.state = Object.assign({}, this.state, {
+        items: saved.items,
+        pessoas: saved.pessoas,
+        movs: saved.movs,
+        entregas: saved.entregas,
+        histRemoved: Array.isArray(saved.histRemoved) ? saved.histRemoved.filter((entry) => entry && typeof entry.key === 'string' && Number.isFinite(entry.expiresAt)) : [],
+        seq: saved.seq
+      });
+    } catch (error) {
+      this.storageReady = false;
+      console.error('Não foi possível carregar os dados salvos do sistema.', error);
+      window.alert('Não foi possível carregar os dados salvos. As alterações desta sessão não serão salvas; verifique o armazenamento do navegador.');
+    }
+  }
+  setState(update, callback) {
+    super.setState(update, () => {
+      this.persistData();
+      if (callback) callback();
+    });
+  }
+  persistData() {
+    if (!this.storageReady) return;
+    try {
+      const { items, pessoas, movs, entregas, seq, histRemoved } = this.state;
+      window.localStorage.setItem(this.storageKey, JSON.stringify({ items, pessoas, movs, entregas, seq, histRemoved }));
+    } catch (error) {
+      this.storageReady = false;
+      console.error('Não foi possível salvar os dados do sistema no navegador.', error);
+      window.alert('Não foi possível salvar as alterações no navegador. Libere espaço ou habilite o armazenamento local e recarregue a página.');
+    }
+  }
+
+  pad(n) { return n < 10 ? '0' + n : '' + n; }
+  isoDate(ms) { const d = new Date(ms); return d.getFullYear() + '-' + this.pad(d.getMonth() + 1) + '-' + this.pad(d.getDate()); }
+  fmtD(ms) { return new Date(ms).toLocaleDateString('pt-BR'); }
+  fmtDT(ms) { const d = new Date(ms); return d.toLocaleDateString('pt-BR') + ' · ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  isoLocal(ms) { const d = new Date(ms); return this.isoDate(ms) + 'T' + this.pad(d.getHours()) + ':' + this.pad(d.getMinutes()); }
+  joinDet(parts) { return parts.filter((x) => !!x).join(' · '); }
+  removeHistEntries(keys) {
+    const now = Date.now();
+    const removed = this.state.histRemoved || [];
+    const existing = removed.map((entry) => entry.key);
+    const additions = keys.filter((key) => existing.indexOf(key) < 0).map((key) => ({ key: key, expiresAt: now + 2 * 24 * 60 * 60 * 1000 }));
+    this.setState({ histRemoved: removed.concat(additions), histSelected: this.state.histSelected.filter((key) => keys.indexOf(key) < 0) });
+  }
+  toggleHistSelection(key) {
+    const selected = this.state.histSelected.slice();
+    const index = selected.indexOf(key);
+    if (index >= 0) selected.splice(index, 1);
+    else selected.push(key);
+    this.setState({ histSelected: selected });
+  }
+  toggleAllHistSelection(keys) {
+    const selected = this.state.histSelected.slice();
+    const allSelected = keys.length > 0 && keys.every((key) => selected.indexOf(key) >= 0);
+    const next = allSelected ? selected.filter((key) => keys.indexOf(key) < 0) : selected.concat(keys.filter((key) => selected.indexOf(key) < 0));
+    this.setState({ histSelected: next });
+  }
+  removeSelectedHist() {
+    const selected = this.state.histSelected.slice();
+    this.removeHistEntries(selected);
+    this.flash(selected.length + (selected.length === 1 ? ' registro movido para removidos recentemente.' : ' registros movidos para removidos recentemente.'));
+  }
+  restoreHistEntry(key) {
+    const removed = this.state.histRemoved || [];
+    if (!removed.some((entry) => entry.key === key && entry.expiresAt > Date.now())) return;
+    this.setState({ histRemoved: removed.filter((entry) => entry.key !== key) });
+    this.flash('Registro restaurado ao histórico.');
+  }
+  idLine(i) {
+    const p = [i.codigo];
+    if (i.patrimonio) p.push('Pat. ' + i.patrimonio);
+    if (i.ss) p.push('SS ' + i.ss);
+    return p.join(' · ');
+  }
+  dupMsg(ss, pat, exceptId) {
+    const a = (ss || '').trim().toLowerCase();
+    const b = (pat || '').trim().toLowerCase();
+    const live = this.state.items.filter((i) => !i.removido && i.id !== exceptId);
+    if (a) {
+      const x = live.find((i) => (i.ss || '').trim().toLowerCase() === a);
+      if (x) return 'O SS "' + ss.trim() + '" já está cadastrado em ' + x.nome + '.';
+    }
+    if (b) {
+      const y = live.find((i) => (i.patrimonio || '').trim().toLowerCase() === b);
+      if (y) return 'O patrimônio "' + pat.trim() + '" já está cadastrado em ' + y.nome + '.';
+    }
+    return '';
+  }
+  heError(he) {
+    if (!he) return '';
+    const s = this.state;
+    const m = s.movs.find((x) => x.id === he.movId);
+    if (!m) return '';
+    const it = s.items.find((i) => i.id === m.itemId);
+    const t = he.when ? new Date(he.when).getTime() : NaN;
+    if (!(t > 0)) return 'Informe a data e o horário.';
+    if (t > Date.now() + 60000) return 'A data e o horário não podem estar no futuro.';
+    if (he.kind === 'devolucao') {
+      if (t < m.em) return 'A devolução não pode ser antes da retirada (' + this.fmtDT(m.em) + ').';
+      return '';
+    }
+    const cons = !!it && it.tipo === 'consumivel';
+    const qtd = parseInt(he.qtd, 10);
+    if (cons && !(qtd >= 1)) return 'Informe uma quantidade válida.';
+    if (he.kind === 'retirada') {
+      if (m.devolvidoEm && t > m.devolvidoEm) return 'A retirada não pode ser depois da devolução (' + this.fmtDT(m.devolvidoEm) + ').';
+      if (he.pessoaId === 'outra' ? !he.outroNome.trim() : !he.pessoaId) return 'Informe quem retirou.';
+      if (it && it.tipo === 'retornavel' && !he.semPrazo) {
+        if (!he.prazo) return 'Informe a data limite ou escolha "Sem prazo específico".';
+        if (new Date(he.prazo + 'T23:59:59').getTime() < t) return 'A data limite não pode ser antes da retirada.';
+      }
+    }
+    if (cons) {
+      const delta = he.kind === 'entrada' ? qtd - m.qtd : m.qtd - qtd;
+      if (it.qtd + delta < 0) return 'Com essa quantidade o estoque ficaria negativo (hoje: ' + it.qtd + ' ' + it.un + ').';
+    }
+    return '';
+  }
+  openHistEdit(movId, kind) {
+    const s = this.state;
+    const m = s.movs.find((x) => x.id === movId);
+    if (!m) return;
+    const he = { movId: m.id, kind: kind, when: '', qtd: String(m.qtd || 1), detalhe: '', por: m.por || '', pessoaId: '', outroNome: '', semPrazo: false, prazo: '', finalidade: '', condicao: 'ok', obs: '', recebidoPor: '' };
+    if (kind === 'entrada') {
+      he.when = this.isoLocal(m.em);
+      he.detalhe = m.detalhe || '';
+    } else if (kind === 'retirada') {
+      he.when = this.isoLocal(m.em);
+      const p = s.pessoas.find((x) => x.nome === m.pessoa);
+      if (p) { he.pessoaId = p.id; } else { he.pessoaId = 'outra'; he.outroNome = m.pessoa; }
+      he.semPrazo = !m.prazo;
+      he.prazo = this.isoDate(m.prazo ? m.prazo : m.em + 86400000);
+      he.finalidade = m.finalidade || '';
+    } else {
+      he.when = this.isoLocal(m.devolvidoEm);
+      he.condicao = m.condicao || 'ok';
+      he.obs = m.obs || '';
+      he.recebidoPor = m.recebidoPor || '';
+    }
+    this.setState({ he: he, ed: null, delId: '' });
+  }
+  saveHistEdit() {
+    const s = this.state;
+    const he = s.he;
+    if (!he || this.heError(he)) return;
+    const m = s.movs.find((x) => x.id === he.movId);
+    if (!m) return;
+    const it = s.items.find((i) => i.id === m.itemId);
+    const cons = !!it && it.tipo === 'consumivel';
+    const t = new Date(he.when).getTime();
+    const now = Date.now();
+    let changes = {};
+    let items = s.items;
+    if (he.kind === 'entrada') {
+      const qtd = cons ? parseInt(he.qtd, 10) : m.qtd;
+      changes = { em: t, qtd: qtd, detalhe: he.detalhe.trim(), por: he.por.trim() || m.por, editadoEm: now };
+      if (cons) items = items.map((i) => i.id === it.id ? Object.assign({}, i, { qtd: i.qtd + (qtd - m.qtd) }) : i);
+    } else if (he.kind === 'retirada') {
+      const qtd = cons ? parseInt(he.qtd, 10) : m.qtd;
+      let pessoa = '';
+      let setor = '';
+      if (he.pessoaId === 'outra') {
+        pessoa = he.outroNome.trim();
+        setor = 'Não cadastrada';
+      } else {
+        const p = s.pessoas.find((x) => x.id === he.pessoaId);
+        if (!p) return;
+        pessoa = p.nome;
+        setor = p.setor;
+      }
+      changes = { em: t, qtd: qtd, pessoa: pessoa, setor: setor, finalidade: he.finalidade.trim(), por: he.por.trim() || m.por, editadoEm: now };
+      if (m.retornavel) changes.prazo = he.semPrazo ? null : new Date(he.prazo + 'T23:59:59').getTime();
+      if (cons) items = items.map((i) => i.id === it.id ? Object.assign({}, i, { qtd: i.qtd - (qtd - m.qtd) }) : i);
+    } else {
+      changes = { devolvidoEm: t, condicao: he.condicao, obs: he.obs.trim(), recebidoPor: he.recebidoPor.trim(), devEditadoEm: now };
+      if (he.condicao === 'danificado' && m.condicao !== 'danificado' && it) items = items.map((i) => i.id === it.id ? Object.assign({}, i, { manut: true }) : i);
+    }
+    this.setState({ movs: s.movs.map((x) => x.id === m.id ? Object.assign({}, x, changes) : x), items: items, he: null });
+    this.flash('Registro do histórico atualizado.');
+  }
+
+  prioDefs() { return [{ k: 'alta', label: 'Alta', desc: 'Precisa ser reposto logo.' }, { k: 'media', label: 'Média', desc: 'Reposição normal.' }, { k: 'baixa', label: 'Baixa', desc: 'Pode esperar.' }]; }
+  prioOf(i) { return i.prio || 'media'; }
+  prioLabel(k) {
+    const d = this.prioDefs().find((x) => x.k === k);
+    return d ? d.label : 'Média';
+  }
+  dayDiff(iso, now) {
+    const a = new Date(iso + 'T00:00:00').getTime();
+    const b = new Date(new Date(now).toDateString()).getTime();
+    return Math.round((b - a) / 86400000);
+  }
+  setItem(id, changes) {
+    this.setState({ items: this.state.items.map((i) => i.id === id ? Object.assign({}, i, changes) : i) });
+  }
+  setMin(id, raw) {
+    const n = parseInt(raw, 10);
+    const draft = Object.assign({}, this.state.minDraft);
+    draft[id] = raw;
+    const items = raw !== '' && n >= 0 ? this.state.items.map((i) => i.id === id ? Object.assign({}, i, { min: n }) : i) : this.state.items;
+    this.setState({ minDraft: draft, items: items });
+  }
+  endMin(id) {
+    const draft = Object.assign({}, this.state.minDraft);
+    delete draft[id];
+    this.setState({ minDraft: draft });
+  }
+  applyMinAll() {
+    const s = this.state;
+    const n = parseInt(s.esAll, 10);
+    if (!(n >= 0)) return;
+    const isCons = (i) => !i.removido && i.tipo === 'consumivel';
+    const count = s.items.filter(isCons).length;
+    this.setState({ items: s.items.map((i) => isCons(i) ? Object.assign({}, i, { min: n }) : i), minDraft: {}, esConfirm: false });
+    this.flash('Mínimo de ' + n + ' definido para ' + count + (count === 1 ? ' item.' : ' itens.'));
+  }
+  markComprado(id) {
+    const it = this.state.items.find((i) => i.id === id);
+    if (!it) return;
+    this.setItem(id, { compraAte: '' });
+    this.flash('Marcado como comprado: ' + it.nome + '. Quando chegar, registre a Entrada de estoque.');
+  }
+  openPessoas() {
+    this.setState({ pp: { rows: this.state.pessoas.map((p) => ({ id: p.id, nome: p.nome, setor: p.setor, remover: false, novo: false })), novoNome: '', novoSetor: '' } });
+  }
+  ppRowsAll(pp) {
+    const n = pp.novoNome.trim();
+    if (!n) return pp.rows;
+    return pp.rows.concat([{ id: 'n' + Date.now() + '_' + pp.rows.length, nome: n, setor: pp.novoSetor.trim() || 'Não informado', remover: false, novo: true }]);
+  }
+  ppError(pp) {
+    const seen = {};
+    const rows = this.ppRowsAll(pp).filter((r) => !r.remover);
+    for (let i = 0; i < rows.length; i++) {
+      const n = rows[i].nome.trim();
+      if (!n) return 'Toda pessoa precisa ter um nome.';
+      const k = n.toLowerCase();
+      if (seen[k]) return 'O nome "' + n + '" aparece mais de uma vez.';
+      seen[k] = true;
+    }
+    return '';
+  }
+  ppSetRow(id, changes) {
+    const pp = this.state.pp;
+    if (!pp) return;
+    this.upd('pp', { rows: pp.rows.map((r) => r.id === id ? Object.assign({}, r, changes) : r) });
+  }
+  ppRemove(id) {
+    const pp = this.state.pp;
+    if (!pp) return;
+    const r = pp.rows.find((x) => x.id === id);
+    if (!r) return;
+    this.upd('pp', { rows: r.novo ? pp.rows.filter((x) => x.id !== id) : pp.rows.map((x) => x.id === id ? Object.assign({}, x, { remover: true }) : x) });
+  }
+  ppAdd() {
+    const pp = this.state.pp;
+    if (!pp) return;
+    const rows = this.ppRowsAll(pp);
+    if (rows === pp.rows) return;
+    this.upd('pp', { rows: rows, novoNome: '', novoSetor: '' });
+  }
+  savePessoas() {
+    const s = this.state;
+    const pp = s.pp;
+    if (!pp || this.ppError(pp)) return;
+    const keep = this.ppRowsAll(pp).filter((r) => !r.remover);
+    const oldBy = {};
+    s.pessoas.forEach((p) => { oldBy[p.id] = p; });
+    const renames = {};
+    keep.forEach((r) => {
+      const o = oldBy[r.id];
+      const nome = r.nome.trim();
+      const setor = r.setor.trim() || 'Não informado';
+      if (o && (o.nome !== nome || o.setor !== setor)) renames[o.nome] = { nome: nome, setor: setor };
+    });
+    const pessoas = keep.map((r) => ({ id: r.id, nome: r.nome.trim(), setor: r.setor.trim() || 'Não informado' }));
+    const ids = pessoas.map((p) => p.id);
+    const fix = (x) => renames[x.pessoa] ? Object.assign({}, x, { pessoa: renames[x.pessoa].nome, setor: renames[x.pessoa].setor }) : x;
+    const clean = (o) => o.pessoaId !== 'outra' && ids.indexOf(o.pessoaId) < 0 ? Object.assign({}, o, { pessoaId: '' }) : o;
+    this.setState({ pessoas: pessoas, movs: s.movs.map(fix), entregas: s.entregas.map(fix), rt: clean(s.rt), eg: clean(s.eg), pp: null });
+    this.flash('Lista de pessoas atualizada.');
+  }
+  emptyEg() { return { tipos: [], pessoaId: '', outroNome: '', when: this.isoLocal(Date.now()), obs: '' }; }
+  egDefs() { return [{ k: 'recibo', label: 'Recibo de abastecimento' }, { k: 'os', label: 'Ordem de serviço' }, { k: 'preventiva', label: 'Relatório de preventiva' }]; }
+  egLabels(tipos, sep) { return this.egDefs().filter((d) => tipos.indexOf(d.k) >= 0).map((d) => d.label).join(sep); }
+  toggleEgTipo(k) {
+    const cur = this.state.eg.tipos;
+    this.upd('eg', { tipos: cur.indexOf(k) >= 0 ? cur.filter((x) => x !== k) : cur.concat([k]) });
+  }
+  confirmEntrega() {
+    const s = this.state;
+    const eg = s.eg;
+    if (!eg.tipos.length || !eg.pessoaId) return;
+    let pessoa = '';
+    let setor = '';
+    if (eg.pessoaId === 'outra') {
+      pessoa = eg.outroNome.trim();
+      setor = 'Não cadastrada';
+    } else {
+      const p = s.pessoas.find((x) => x.id === eg.pessoaId);
+      if (!p) return;
+      pessoa = p.nome;
+      setor = p.setor;
+    }
+    const t = eg.when ? new Date(eg.when).getTime() : NaN;
+    if (!pessoa || !(t > 0) || t > Date.now() + 60000) return;
+    const reg = { id: 'e' + (s.seq + 1), tipos: eg.tipos.slice(), pessoa: pessoa, setor: setor, em: t, obs: eg.obs.trim() };
+    this.setState({ entregas: [reg].concat(s.entregas), seq: s.seq + 1, eg: this.emptyEg() });
+    this.flash('Entrega registrada: ' + this.egLabels(reg.tipos, ', ') + ' → ' + pessoa + ' · ' + this.fmtDT(t));
+  }
+  emptyRt() { return { itemId: '', pessoaId: '', outroNome: '', busca: '', qtd: '1', finalidade: '', semPrazo: false, prazo: this.isoDate(Date.now() + 86400000) }; }
+  emptyEn() { return { modo: 'repor', itemId: '', qtd: '', origem: '', nome: '', categoria: '', tipo: 'consumivel', local: '', ss: '', pat: '' }; }
+  upd(key, obj) { this.setState({ [key]: Object.assign({}, this.state[key], obj) }); }
+  flash(msg) {
+    this.setState({ toast: msg });
+    setTimeout(() => { this.setState({ toast: '' }); }, 6000);
+  }
+
+  confirmRetirada() {
+    const s = this.state;
+    const rt = s.rt;
+    const it = s.items.find((i) => i.id === rt.itemId);
+    if (!it || !rt.pessoaId) return;
+    let pessoa = '';
+    let setor = '';
+    if (rt.pessoaId === 'outra') {
+      pessoa = rt.outroNome.trim();
+      setor = 'Não cadastrada';
+    } else {
+      const p = s.pessoas.find((x) => x.id === rt.pessoaId);
+      if (!p) return;
+      pessoa = p.nome;
+      setor = p.setor;
+    }
+    if (!pessoa) return;
+    const now = Date.now();
+    const ret = it.tipo === 'retornavel';
+    let qtd = 1;
+    if (!ret) {
+      qtd = parseInt(rt.qtd, 10);
+      if (!(qtd >= 1) || qtd > it.qtd) return;
+    }
+    const mov = {
+      id: 'm' + (s.seq + 1), itemId: it.id, tipo: 'retirada', pessoa: pessoa, setor: setor, qtd: qtd, em: now,
+      prazo: ret && !rt.semPrazo && rt.prazo ? new Date(rt.prazo + 'T23:59:59').getTime() : null,
+      finalidade: rt.finalidade.trim(), retornavel: ret, devolvidoEm: null, condicao: '', obs: '', recebidoPor: '', por: 'Operador 1'
+    };
+    const items = ret ? s.items : s.items.map((i) => i.id === it.id ? Object.assign({}, i, { qtd: i.qtd - qtd }) : i);
+    this.setState({ items: items, movs: [mov].concat(s.movs), seq: s.seq + 1, rt: this.emptyRt(), screen: 'painel' });
+    this.flash((ret ? 'Retirada registrada: ' : 'Baixa registrada: ') + it.nome + ' → ' + pessoa + ' · ' + this.fmtDT(now));
+  }
+
+  confirmDevolucao() {
+    const s = this.state;
+    const m = s.movs.find((x) => x.id === s.dv.movId);
+    if (!m || m.devolvidoEm) return;
+    const now = Date.now();
+    const dv = s.dv;
+    const movs = s.movs.map((x) => x.id === m.id ? Object.assign({}, x, { devolvidoEm: now, condicao: dv.condicao, obs: dv.obs.trim(), recebidoPor: dv.recebidoPor.trim() }) : x);
+    const items = dv.condicao === 'danificado' ? s.items.map((i) => i.id === m.itemId ? Object.assign({}, i, { manut: true }) : i) : s.items;
+    const it = s.items.find((i) => i.id === m.itemId);
+    this.setState({ movs: movs, items: items, dv: { movId: '', condicao: 'ok', obs: '', recebidoPor: dv.recebidoPor }, screen: 'painel' });
+    this.flash('Devolução registrada: ' + (it ? it.nome : 'item') + ' · ' + this.fmtDT(now));
+  }
+
+  confirmEntrada() {
+    const s = this.state;
+    const en = s.en;
+    const now = Date.now();
+    const qtd = parseInt(en.qtd, 10);
+    if (en.modo === 'repor') {
+      const it = s.items.find((i) => i.id === en.itemId);
+      if (!it || !(qtd >= 1)) return;
+      const mov = { id: 'm' + (s.seq + 1), itemId: it.id, tipo: 'entrada', qtd: qtd, em: now, por: 'Operador 1', detalhe: en.origem.trim() ? 'Origem: ' + en.origem.trim() : 'Reposição de estoque' };
+      this.setState({ items: s.items.map((i) => i.id === it.id ? Object.assign({}, i, { qtd: i.qtd + qtd, compraAte: '' }) : i), movs: [mov].concat(s.movs), seq: s.seq + 1, en: this.emptyEn(), screen: 'itens' });
+      this.flash('Entrada registrada: +' + qtd + ' ' + it.un + ' de ' + it.nome + ' · ' + this.fmtDT(now));
+      return;
+    }
+    const nome = en.nome.trim();
+    const cons = en.tipo === 'consumivel';
+    if (!nome || (cons && !(qtd >= 1))) return;
+    if (this.dupMsg(en.ss, en.pat, '')) return;
+    const count = s.items.filter((i) => i.tipo === en.tipo).length + (cons ? 101 : 1);
+    const codigo = (cons ? 'CS-' : 'EQ-') + String(count).padStart(3, '0');
+    const id = 'i' + (s.seq + 1);
+    const item = { id: id, codigo: codigo, nome: nome, categoria: en.categoria.trim() || 'Sem categoria', tipo: en.tipo, local: en.local.trim() || 'Não informado', ss: en.ss.trim(), patrimonio: en.pat.trim(), manut: false };
+    if (cons) { item.qtd = qtd; item.min = 5; item.un = 'un.'; }
+    const mov = { id: 'm' + (s.seq + 2), itemId: id, tipo: 'entrada', qtd: cons ? qtd : 1, em: now, por: 'Operador 1', detalhe: 'Novo item cadastrado' };
+    this.setState({ items: s.items.concat([item]), movs: [mov].concat(s.movs), seq: s.seq + 2, en: this.emptyEn(), screen: 'itens' });
+    this.flash('Novo item cadastrado: ' + codigo + ' · ' + nome);
+  }
+
+  saveEdit() {
+    const s = this.state;
+    const ed = s.ed;
+    if (!ed) return;
+    const it = s.items.find((i) => i.id === ed.id);
+    if (!it || !ed.nome.trim()) return;
+    const cons = it.tipo === 'consumivel';
+    const min = parseInt(ed.min, 10);
+    if (cons && !(min >= 0)) return;
+    if (this.dupMsg(ed.ss, ed.pat, it.id)) return;
+    const changes = { nome: ed.nome.trim(), categoria: ed.categoria.trim() || 'Sem categoria', local: ed.local.trim() || 'Não informado', ss: ed.ss.trim(), patrimonio: ed.pat.trim() };
+    if (cons) { changes.min = min; changes.un = ed.un.trim() || 'un.'; }
+    this.setState({ items: s.items.map((i) => i.id === it.id ? Object.assign({}, i, changes) : i), ed: null });
+    this.flash('Item atualizado: ' + changes.nome);
+  }
+
+  confirmDel() {
+    const s = this.state;
+    const it = s.items.find((i) => i.id === s.delId);
+    if (!it) return;
+    const emUso = s.movs.some((m) => m.itemId === it.id && m.tipo === 'retirada' && m.retornavel && !m.devolvidoEm);
+    if (emUso) {
+      this.setState({ delId: '' });
+      this.flash('Registre a devolução de "' + it.nome + '" antes de removê-lo.');
+      return;
+    }
+    this.setState({ items: s.items.map((i) => i.id === it.id ? Object.assign({}, i, { removido: true }) : i), delId: '' });
+    this.flash(it.nome + ' foi removido da lista. O histórico foi mantido.');
+  }
+
+  renderVals() {
+    const s = this.state;
+    const now = Date.now();
+    const go = (name) => () => this.setState({ screen: name });
+    const navCls = (name) => s.screen === name ? 'nav on' : 'nav';
+    const navCur = (name) => s.screen === name ? 'page' : 'false';
+
+    const itemById = {};
+    s.items.forEach((i) => { itemById[i.id] = i; });
+    const openMovs = s.movs
+      .filter((m) => m.tipo === 'retirada' && m.retornavel && !m.devolvidoEm)
+      .sort((a, b) => (a.prazo || 9e15) - (b.prazo || 9e15));
+    const openByItem = {};
+    openMovs.forEach((m) => { openByItem[m.itemId] = m; });
+
+    // Painel
+    const emUsoRows = openMovs.map((m) => {
+      const it = itemById[m.itemId];
+      const late = !!m.prazo && m.prazo < now;
+      return {
+        id: m.id,
+        nome: it ? it.nome : '—',
+        codigo: it ? this.idLine(it) : '',
+        pessoa: m.pessoa,
+        setor: m.setor,
+        retirada: this.fmtDT(m.em),
+        prazo: m.prazo ? this.fmtD(m.prazo) : 'Sem prazo',
+        badge: late ? 'badge late' : 'badge use',
+        label: late ? 'Atrasado' : (m.prazo ? 'No prazo' : 'Em uso'),
+        devolver: () => this.setState({ screen: 'devolucao', dv: Object.assign({}, s.dv, { movId: m.id, condicao: 'ok', obs: '' }) })
+      };
+    });
+    const statAtrasadas = openMovs.filter((m) => m.prazo && m.prazo < now).length;
+    const statBaixo = s.items.filter((i) => !i.removido && i.tipo === 'consumivel' && i.qtd <= i.min).length;
+
+    // Histórico
+    const events = [];
+    s.movs.forEach((m) => {
+      const it0 = itemById[m.itemId];
+      if (!it0) return;
+      const it = Object.assign({}, it0, { nome: it0.nome + (it0.removido ? ' (removido)' : '') });
+      if (m.tipo === 'entrada') {
+        events.push({ key: m.id + '-e', t: m.em, kind: 'entrada', kindLabel: 'Entrada', badge: 'badge ok', movId: m.id, item: it.nome, codigo: this.idLine(it), quem: m.por || '—', qtd: '+' + m.qtd, detalhe: this.joinDet([m.detalhe, m.editadoEm ? 'editado em ' + this.fmtDT(m.editadoEm) : '']) });
+        return;
+      }
+      const base = m.retornavel ? (m.prazo ? 'Devolver até ' + this.fmtD(m.prazo) : 'Sem prazo definido') : 'Baixa de estoque';
+      events.push({ key: m.id + '-r', t: m.em, kind: 'retirada', kindLabel: 'Retirada', badge: 'badge use', movId: m.id, item: it.nome, codigo: this.idLine(it), quem: m.pessoa + ' · ' + m.setor, qtd: m.retornavel ? '1' : '-' + m.qtd, detalhe: this.joinDet([m.finalidade, base, m.editadoEm ? 'editado em ' + this.fmtDT(m.editadoEm) : '']) });
+      if (m.devolvidoEm) {
+        const cond = m.condicao === 'ok' ? 'Em bom estado' : (m.condicao === 'danificado' ? 'Danificado' : 'Incompleto');
+        events.push({ key: m.id + '-d', t: m.devolvidoEm, kind: 'devolucao', kindLabel: 'Devolução', badge: m.condicao === 'ok' ? 'badge ok' : 'badge warn', movId: m.id, item: it.nome, codigo: this.idLine(it), quem: m.pessoa + ' · ' + m.setor, qtd: '1', detalhe: this.joinDet([cond, m.obs, m.recebidoPor ? 'recebido por ' + m.recebidoPor : '', m.devEditadoEm ? 'editado em ' + this.fmtDT(m.devEditadoEm) : '']) });
+      }
+    });
+    events.sort((a, b) => b.t - a.t);
+    events.forEach((e) => {
+      e.when = this.fmtDT(e.t);
+      e.editLabel = 'Editar ' + e.kindLabel.toLowerCase() + ' de ' + e.item;
+      e.edit = () => this.openHistEdit(e.movId, e.kind);
+    });
+    const hFilterDefs = [{ k: 'todos', label: 'Todos' }, { k: 'entrada', label: 'Entradas' }, { k: 'retirada', label: 'Retiradas' }, { k: 'devolucao', label: 'Devoluções' }];
+    const hQuery = s.hBusca.trim().toLowerCase();
+    const matchesHistSearch = (event) => !hQuery || (event.item + ' ' + event.codigo).toLowerCase().indexOf(hQuery) >= 0;
+    const removedHistKeys = (s.histRemoved || []).map((entry) => entry.key);
+    const activeHistRemoved = (s.histRemoved || []).filter((entry) => entry.expiresAt > now);
+    const histRows = events
+      .filter((e) => removedHistKeys.indexOf(e.key) < 0 && (s.hFiltro === 'todos' || e.kind === s.hFiltro) && matchesHistSearch(e))
+      .map((e) => {
+        const selected = s.histSelected.indexOf(e.key) >= 0;
+        return Object.assign({}, e, {
+          selected: selected,
+          checkLabel: selected ? '☑' : '☐',
+          selectLabel: (selected ? 'Desmarcar ' : 'Selecionar ') + e.kindLabel.toLowerCase() + ' de ' + e.item,
+          removeLabel: 'Remover ' + e.kindLabel.toLowerCase() + ' de ' + e.item,
+          toggleSelect: () => this.toggleHistSelection(e.key),
+          remove: () => {
+            this.removeHistEntries([e.key]);
+            this.flash('Registro movido para removidos recentemente.');
+          }
+        });
+      });
+    const histRemovedRows = activeHistRemoved.map((entry) => {
+      const event = events.find((e) => e.key === entry.key);
+      if (!event || !matchesHistSearch(event)) return null;
+      return Object.assign({}, event, {
+        expires: this.fmtDT(entry.expiresAt),
+        restoreLabel: 'Restaurar ' + event.kindLabel.toLowerCase() + ' de ' + event.item,
+        restore: () => this.restoreHistEntry(entry.key)
+      });
+    }).filter((entry) => !!entry);
+    const allHistSelected = histRows.length > 0 && histRows.every((e) => e.selected);
+
+    // Itens
+    const allRows = s.items.filter((i) => !i.removido).map((i) => {
+      const ret = i.tipo === 'retornavel';
+      let badge = 'badge ok';
+      let label = 'Disponível';
+      let qtdLabel = '1 unidade';
+      const open = openByItem[i.id];
+      if (ret) {
+        if (open) {
+          const late = !!open.prazo && open.prazo < now;
+          badge = late ? 'badge late' : 'badge use';
+          label = late ? 'Atrasado' : 'Em uso';
+        } else if (i.manut) {
+          badge = 'badge warn';
+          label = 'Em manutenção';
+        }
+      } else {
+        qtdLabel = i.qtd + ' ' + i.un;
+        if (i.qtd === 0) { badge = 'badge late'; label = 'Sem estoque'; }
+        else if (i.qtd <= i.min) { badge = 'badge warn'; label = 'Estoque baixo'; }
+        else { label = 'Em estoque'; }
+      }
+      return {
+        id: i.id, ret: ret, codigo: i.codigo, nome: i.nome, categoria: i.categoria,
+        ss: i.ss || '—', pat: i.patrimonio || '—',
+        hay: (i.nome + ' ' + i.codigo + ' ' + i.categoria + ' ' + (i.ss || '') + ' ' + (i.patrimonio || '')).toLowerCase(),
+        tipoLabel: ret ? 'Retornável' : 'Consumível', qtdLabel: qtdLabel, local: i.local, badge: badge, label: label,
+        editLabel: 'Editar ' + i.nome,
+        removeLabel: 'Remover ' + i.nome,
+        edit: () => this.setState({ ed: { id: i.id, nome: i.nome, categoria: i.categoria, local: i.local, min: i.min != null ? String(i.min) : '', un: i.un || '', ss: i.ss || '', pat: i.patrimonio || '' }, delId: '', he: null }),
+        remove: () => {
+          if (open) { this.flash('Registre a devolução de "' + i.nome + '" antes de removê-lo.'); return; }
+          this.setState({ delId: i.id, ed: null });
+        },
+        canRelease: ret && i.manut && !open,
+        release: () => {
+          this.setState({ items: this.state.items.map((x) => x.id === i.id ? Object.assign({}, x, { manut: false }) : x) });
+          this.flash(i.nome + ' liberado para retirada.');
+        }
+      };
+    });
+    const q = s.busca.trim().toLowerCase();
+    const itemRows = allRows.filter((r) => {
+      const byType = s.filtro === 'todos' || (s.filtro === 'retornavel' ? r.ret : !r.ret);
+      const byText = !q || r.hay.indexOf(q) >= 0;
+      return byType && byText;
+    });
+    const fDefs = [{ k: 'todos', label: 'Todos' }, { k: 'retornavel', label: 'Retornáveis' }, { k: 'consumivel', label: 'Consumíveis' }];
+
+    // Nova retirada
+    const rt = s.rt;
+    const rtItem = itemById[rt.itemId] || null;
+    const rtCons = !!rtItem && rtItem.tipo === 'consumivel';
+    const rtRet = !!rtItem && rtItem.tipo === 'retornavel';
+    const rtQ = rt.busca.trim().toLowerCase();
+    const rtItems = s.items
+      .filter((i) => !i.removido)
+      .filter((i) => i.tipo === 'retornavel' ? (!openByItem[i.id] && !i.manut) : i.qtd > 0)
+      .filter((i) => !rtQ || (i.nome + ' ' + i.codigo + ' ' + i.categoria + ' ' + (i.ss || '') + ' ' + (i.patrimonio || '')).toLowerCase().indexOf(rtQ) >= 0)
+      .map((i) => ({
+        nome: i.nome,
+        sub: this.idLine(i) + ' · ' + i.local,
+        disp: i.tipo === 'retornavel' ? 'Disponível' : i.qtd + ' ' + i.un + ' em estoque',
+        cls: rt.itemId === i.id ? 'pick on' : 'pick',
+        pressed: rt.itemId === i.id,
+        pick: () => this.upd('rt', { itemId: i.id, qtd: '1' })
+      }));
+    const rtPessoas = s.pessoas.concat([{ id: 'outra', nome: 'Outra pessoa…', setor: 'Não cadastrada' }]).map((p) => ({
+      nome: p.nome,
+      cls: rt.pessoaId === p.id ? 'seg on' : 'seg',
+      pressed: rt.pessoaId === p.id,
+      pick: () => this.upd('rt', { pessoaId: p.id })
+    }));
+    const rtOutra = rt.pessoaId === 'outra';
+    const rtPessoaSel = s.pessoas.find((p) => p.id === rt.pessoaId);
+    const rtQtdNum = parseInt(rt.qtd, 10);
+    const rtBlocked = !rtItem || !rt.pessoaId || (rtOutra && !rt.outroNome.trim()) || (rtCons && (!(rtQtdNum >= 1) || rtQtdNum > rtItem.qtd));
+
+    const rtPrazoOpts = [{ k: false, label: 'Com data limite' }, { k: true, label: 'Sem prazo específico' }].map((o) => ({
+      label: o.label,
+      cls: !!rt.semPrazo === o.k ? 'seg on' : 'seg',
+      pressed: !!rt.semPrazo === o.k,
+      pick: () => this.upd('rt', { semPrazo: o.k })
+    }));
+
+    // Devolução
+    const dv = s.dv;
+    const dvMov = openMovs.find((m) => m.id === dv.movId) || null;
+    const dvItem = dvMov ? itemById[dvMov.itemId] : null;
+    const dvLate = !!dvMov && !!dvMov.prazo && dvMov.prazo < now;
+    const dvList = openMovs.map((m) => {
+      const it = itemById[m.itemId];
+      const late = !!m.prazo && m.prazo < now;
+      return {
+        nome: it ? it.nome : '—',
+        sub: m.pessoa + ' · retirado em ' + this.fmtD(m.em),
+        badge: late ? 'badge late' : 'badge use',
+        label: late ? 'Atrasado' : (m.prazo ? 'No prazo' : 'Em uso'),
+        cls: dv.movId === m.id ? 'pick on' : 'pick',
+        pressed: dv.movId === m.id,
+        pick: () => this.upd('dv', { movId: m.id })
+      };
+    });
+    const condDefs = [{ k: 'ok', label: 'Em bom estado' }, { k: 'incompleto', label: 'Incompleto ou faltando peça' }, { k: 'danificado', label: 'Danificado' }];
+
+    // Entrada
+    const en = s.en;
+    const enRepor = en.modo === 'repor';
+    const enQtdNum = parseInt(en.qtd, 10);
+    const enNovoCons = en.tipo === 'consumivel';
+    const enItems = s.items.filter((i) => i.tipo === 'consumivel' && !i.removido).map((i) => ({
+      nome: i.nome,
+      sub: this.idLine(i) + ' · ' + i.local,
+      disp: i.qtd + ' ' + i.un + ' em estoque',
+      cls: en.itemId === i.id ? 'pick on' : 'pick',
+      pressed: en.itemId === i.id,
+      pick: () => this.upd('en', { itemId: i.id })
+    }));
+    const enDup = enRepor ? '' : this.dupMsg(en.ss, en.pat, '');
+    const enBlocked = enRepor ? (!en.itemId || !(enQtdNum >= 1)) : (!en.nome.trim() || (enNovoCons && !(enQtdNum >= 1)) || !!enDup);
+    const tabDefs = [{ m: 'repor', label: 'Reposição de estoque' }, { m: 'novo', label: 'Cadastrar novo item' }];
+    const tipoDefs = [{ t: 'consumivel', label: 'Consumível (acaba com o uso)' }, { t: 'retornavel', label: 'Retornável (máquina, ferramenta)' }];
+
+    const ed = s.ed;
+    const edItem = ed ? itemById[ed.id] : null;
+    const edCons = !!edItem && edItem.tipo === 'consumivel';
+    const edMinNum = ed ? parseInt(ed.min, 10) : 0;
+    const edDup = ed ? this.dupMsg(ed.ss, ed.pat, ed.id) : '';
+    const edBlocked = !ed || !ed.nome.trim() || (edCons && !(edMinNum >= 0)) || !!edDup;
+    const delItem = s.delId ? itemById[s.delId] : null;
+
+    const he = s.he;
+    const heMov = he ? s.movs.find((m) => m.id === he.movId) : null;
+    const heItem = heMov ? itemById[heMov.itemId] : null;
+    const heCons = !!heItem && heItem.tipo === 'consumivel';
+    const heErr = he ? this.heError(he) : '';
+    const heKind = he ? he.kind : '';
+    const hePessoas = he ? s.pessoas.concat([{ id: 'outra', nome: 'Outra pessoa…' }]).map((p) => ({
+      nome: p.nome,
+      cls: he.pessoaId === p.id ? 'seg on' : 'seg',
+      pressed: he.pessoaId === p.id,
+      pick: () => this.upd('he', { pessoaId: p.id })
+    })) : [];
+    const hePrazoOpts = [{ k: false, label: 'Com data limite' }, { k: true, label: 'Sem prazo específico' }].map((o) => ({
+      label: o.label,
+      cls: he && !!he.semPrazo === o.k ? 'seg on' : 'seg',
+      pressed: !!he && !!he.semPrazo === o.k,
+      pick: () => this.upd('he', { semPrazo: o.k })
+    }));
+    const heConds = condDefs.map((c) => ({
+      label: c.label,
+      cls: he && he.condicao === c.k ? 'seg on' : 'seg',
+      pressed: !!he && he.condicao === c.k,
+      pick: () => this.upd('he', { condicao: c.k })
+    }));
+
+    // Configurações de estoque
+    const consItems = s.items.filter((i) => !i.removido && i.tipo === 'consumivel');
+    const prioRank = { alta: 0, media: 1, baixa: 2 };
+    const lateBuys = consItems
+      .filter((i) => i.compraAte && this.dayDiff(i.compraAte, now) > 0)
+      .sort((a, b) => prioRank[this.prioOf(a)] - prioRank[this.prioOf(b)]);
+    const buyDate = (i) => this.fmtD(new Date(i.compraAte + 'T12:00:00').getTime());
+    const esRows = consItems.map((i) => {
+      const low = i.qtd <= i.min;
+      const diff = i.compraAte ? this.dayDiff(i.compraAte, now) : null;
+      let compraBadge = 'badge use';
+      let compraLabel = '';
+      if (diff !== null) {
+        if (diff > 0) { compraBadge = 'badge late'; compraLabel = 'Compra atrasada há ' + diff + (diff === 1 ? ' dia' : ' dias'); }
+        else if (diff === 0) { compraBadge = 'badge warn'; compraLabel = 'Comprar hoje'; }
+        else { compraBadge = 'badge use'; compraLabel = 'Comprar em ' + buyDate(i); }
+      }
+      const pk = this.prioOf(i);
+      return {
+        nome: i.nome,
+        codigo: this.idLine(i),
+        qtd: i.qtd,
+        un: i.un,
+        minAria: 'Quantidade mínima de ' + i.nome,
+        minVal: s.minDraft[i.id] !== undefined ? s.minDraft[i.id] : String(i.min),
+        setMin: (e) => this.setMin(i.id, e.target.value),
+        endMin: () => this.endMin(i.id),
+        prioCls: 'prio ' + pk,
+        prioLabel: this.prioLabel(pk),
+        prioAria: 'Prioridade de ' + i.nome + ': ' + this.prioLabel(pk) + '. Alterar.',
+        prioOpen: () => this.setState({ prioId: i.id }),
+        dataAria: 'Data para comprar ' + i.nome,
+        data: i.compraAte || '',
+        setData: (e) => this.setItem(i.id, { compraAte: e.target.value }),
+        estBadge: low ? 'badge warn' : 'badge ok',
+        estLabel: low ? 'Estoque baixo' : 'Estoque ok',
+        hasCompra: diff !== null,
+        compraBadge: compraBadge,
+        compraLabel: compraLabel,
+        compradoAria: 'Marcar ' + i.nome + ' como comprado',
+        comprado: () => this.markComprado(i.id)
+      };
+    });
+    const prioItem = s.prioId ? itemById[s.prioId] : null;
+    const prioCur = prioItem ? this.prioOf(prioItem) : '';
+    const prioOpts = this.prioDefs().map((d) => ({
+      label: d.label,
+      desc: d.desc,
+      cls: prioCur === d.k ? 'pick on' : 'pick',
+      pressed: prioCur === d.k,
+      pick: () => { this.setItem(s.prioId, { prio: d.k }); this.setState({ prioId: '' }); }
+    }));
+    const lateText = lateBuys.map((i) => i.nome + ' (data para comprar: ' + buyDate(i) + ', prioridade ' + this.prioLabel(this.prioOf(i)).toLowerCase() + ')').join(' · ');
+    const esAllN = parseInt(s.esAll, 10);
+    const esAllBlocked = !(esAllN >= 0) || consItems.length === 0;
+    const esConfirmText = 'Isso troca o mínimo de ' + consItems.length + (consItems.length === 1 ? ' item' : ' itens') + ' para ' + esAllN + ', inclusive os que você ajustou um por um.';
+
+    // Editar pessoas
+    const ppDraft = s.pp;
+    const ppErr = ppDraft ? this.ppError(ppDraft) : '';
+    const ppRows = ppDraft ? ppDraft.rows.map((r) => ({
+      nome: r.nome,
+      setor: r.setor,
+      active: !r.remover,
+      removed: !!r.remover,
+      nomeAria: 'Nome de ' + (r.nome || 'pessoa'),
+      setorAria: 'Setor de ' + (r.nome || 'pessoa'),
+      removeAria: 'Remover ' + (r.nome || 'pessoa'),
+      undoAria: 'Desfazer a remoção de ' + r.nome,
+      setNome: (e) => this.ppSetRow(r.id, { nome: e.target.value }),
+      setSetor: (e) => this.ppSetRow(r.id, { setor: e.target.value }),
+      remove: () => this.ppRemove(r.id),
+      undo: () => this.ppSetRow(r.id, { remover: false })
+    })) : [];
+
+    // Entrega de relatórios
+    const eg = s.eg;
+    const egDefs = this.egDefs();
+    const egTipos = egDefs.map((t) => {
+      const on = eg.tipos.indexOf(t.k) >= 0;
+      return { label: t.label, cls: on ? 'seg on' : 'seg', pressed: on, pick: () => this.toggleEgTipo(t.k) };
+    });
+    const egPessoas = s.pessoas.concat([{ id: 'outra', nome: 'Outra pessoa…', setor: 'Não cadastrada' }]).map((p) => ({
+      nome: p.nome,
+      cls: eg.pessoaId === p.id ? 'seg on' : 'seg',
+      pressed: eg.pessoaId === p.id,
+      pick: () => this.upd('eg', { pessoaId: p.id })
+    }));
+    const egOutra = eg.pessoaId === 'outra';
+    const egPessoaSel = s.pessoas.find((p) => p.id === eg.pessoaId);
+    const egT = eg.when ? new Date(eg.when).getTime() : NaN;
+    let egErr = '';
+    if (!(egT > 0)) egErr = 'Informe a data e o horário da entrega.';
+    else if (egT > now + 60000) egErr = 'A data e o horário não podem estar no futuro.';
+    const egBlocked = eg.tipos.length === 0 || !eg.pessoaId || (egOutra && !eg.outroNome.trim()) || !!egErr;
+    const egFiltros = [{ k: 'todos', label: 'Todos' }].concat(egDefs).map((f) => ({
+      label: f.label,
+      cls: s.egFiltro === f.k ? 'seg on' : 'seg',
+      pressed: s.egFiltro === f.k,
+      pick: () => this.setState({ egFiltro: f.k })
+    }));
+    const egRows = s.entregas.slice().sort((a, b) => b.em - a.em)
+      .filter((e) => s.egFiltro === 'todos' || e.tipos.indexOf(s.egFiltro) >= 0)
+      .map((e) => ({ when: this.fmtDT(e.em), oque: this.egLabels(e.tipos, '\n'), quem: e.pessoa, setor: e.setor, obs: e.obs || '—' }));
+
+    const today = new Date(now).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    return {
+      navPainel: navCls('painel'), navRetirada: navCls('retirada'), navDevolucao: navCls('devolucao'), navEntrada: navCls('entrada'), navItens: navCls('itens'), navHistorico: navCls('historico'), navEntregas: navCls('entregas'), navEstoque: navCls('estoque'),
+      curPainel: navCur('painel'), curRetirada: navCur('retirada'), curDevolucao: navCur('devolucao'), curEntrada: navCur('entrada'), curItens: navCur('itens'), curHistorico: navCur('historico'), curEntregas: navCur('entregas'), curEstoque: navCur('estoque'),
+      goPainel: go('painel'), goRetirada: go('retirada'), goDevolucao: go('devolucao'), goEntrada: go('entrada'), goItens: go('itens'), goHistorico: go('historico'), goEntregas: go('entregas'), goEstoque: go('estoque'),
+      isPainel: s.screen === 'painel', isRetirada: s.screen === 'retirada', isDevolucao: s.screen === 'devolucao', isEntrada: s.screen === 'entrada', isItens: s.screen === 'itens', isHistorico: s.screen === 'historico', isEntregas: s.screen === 'entregas', isEstoque: s.screen === 'estoque',
+      hasToast: !!s.toast, toast: s.toast,
+      todayLabel: today.charAt(0).toUpperCase() + today.slice(1),
+      nowLabel: this.fmtDT(now),
+
+      egTipos: egTipos, egPessoas: egPessoas, egOutra: egOutra,
+      egOutroNome: eg.outroNome, egSetOutro: (e) => this.upd('eg', { outroNome: e.target.value }),
+      egHasSetor: !!egPessoaSel, egSetor: egPessoaSel ? 'Setor: ' + egPessoaSel.setor : '',
+      egWhen: eg.when, egSetWhen: (e) => this.upd('eg', { when: e.target.value }), egUsarAgora: () => this.upd('eg', { when: this.isoLocal(Date.now()) }),
+      egObs: eg.obs, egSetObs: (e) => this.upd('eg', { obs: e.target.value }),
+      egErr: egErr, hasEgErr: !!egErr, egBlocked: egBlocked, confirmEntrega: () => this.confirmEntrega(),
+      egFiltros: egFiltros, egRows: egRows, noEgRows: egRows.length === 0,
+      egCount: s.entregas.length + (s.entregas.length === 1 ? ' entrega registrada' : ' entregas registradas'),
+
+      hasPp: !!ppDraft, ppRows: ppRows,
+      openPessoas: () => this.openPessoas(), cancelPp: () => this.setState({ pp: null }),
+      ppNovoNome: ppDraft ? ppDraft.novoNome : '', ppSetNovoNome: (e) => this.upd('pp', { novoNome: e.target.value }),
+      ppNovoSetor: ppDraft ? ppDraft.novoSetor : '', ppSetNovoSetor: (e) => this.upd('pp', { novoSetor: e.target.value }),
+      ppAdd: () => this.ppAdd(),
+      ppErr: ppErr, hasPpErr: !!ppErr, ppBlocked: !!ppErr, savePessoas: () => this.savePessoas(),
+
+      hasLateBuy: lateBuys.length > 0, lateBuyCount: lateBuys.length,
+      lateBuyAria: lateBuys.length + (lateBuys.length === 1 ? ' compra atrasada' : ' compras atrasadas'),
+      showLateBanner: lateBuys.length > 0 && s.screen !== 'estoque',
+      lateBuyTitle: lateBuys.length === 1 ? 'Compra atrasada:' : lateBuys.length + ' compras atrasadas:',
+      lateBuyText: lateText,
+      esAll: s.esAll, esSetAll: (e) => this.setState({ esAll: e.target.value, esConfirm: false }),
+      esAllBlocked: esAllBlocked, esAskConfirm: s.esConfirm, esNoConfirm: !s.esConfirm, esConfirmText: esConfirmText,
+      esAskAll: () => this.setState({ esConfirm: true }), esApplyAll: () => this.applyMinAll(), esCancelAll: () => this.setState({ esConfirm: false }),
+      esRows: esRows, esNoRows: esRows.length === 0,
+      hasPrio: !!prioItem, prioItemNome: prioItem ? prioItem.nome : '', prioOpts: prioOpts, closePrio: () => this.setState({ prioId: '' }),
+
+      statUso: openMovs.length, statAtrasadas: statAtrasadas, statBaixo: statBaixo,
+      hasEmUso: emUsoRows.length > 0, noEmUso: emUsoRows.length === 0, emUsoRows: emUsoRows,
+      recentEvents: events.filter((e) => removedHistKeys.indexOf(e.key) < 0).slice(0, 6),
+
+      rtBusca: rt.busca, rtSetBusca: (e) => this.upd('rt', { busca: e.target.value }),
+      rtItems: rtItems, rtNoItems: rtItems.length === 0,
+      rtPessoas: rtPessoas, rtOutra: rtOutra, rtOutroNome: rt.outroNome, rtSetOutro: (e) => this.upd('rt', { outroNome: e.target.value }),
+      rtHasSetor: !!rtPessoaSel, rtSetor: rtPessoaSel ? 'Setor: ' + rtPessoaSel.setor : '',
+      rtCons: rtCons, rtRet: rtRet,
+      rtQtd: rt.qtd, rtSetQtd: (e) => this.upd('rt', { qtd: e.target.value }),
+      rtStockLabel: rtCons ? 'Em estoque: ' + rtItem.qtd + ' ' + rtItem.un : '',
+      rtQtdErr: rtCons && rtQtdNum > rtItem.qtd,
+      rtPrazoOpts: rtPrazoOpts, rtComPrazo: !rt.semPrazo, rtSemPrazo: !!rt.semPrazo,
+      rtPrazo: rt.prazo, rtSetPrazo: (e) => this.upd('rt', { prazo: e.target.value }),
+      rtFinalidade: rt.finalidade, rtSetFin: (e) => this.upd('rt', { finalidade: e.target.value }),
+      rtBlocked: rtBlocked, confirmRetirada: () => this.confirmRetirada(),
+
+      dvList: dvList,
+      dvHas: !!dvMov, dvNone: !dvMov,
+      dvNome: dvItem ? dvItem.nome : '', dvCodigo: dvItem ? this.idLine(dvItem) : '',
+      dvPessoa: dvMov ? dvMov.pessoa : '', dvSetor: dvMov ? dvMov.setor : '',
+      dvRetirada: dvMov ? this.fmtDT(dvMov.em) : '',
+      dvPrazo: dvMov ? (dvMov.prazo ? this.fmtD(dvMov.prazo) : 'Sem prazo') : '',
+      dvBadge: dvLate ? 'badge late' : 'badge use', dvBadgeLabel: dvLate ? 'Atrasado' : (dvMov && !dvMov.prazo ? 'Em uso' : 'No prazo'),
+      dvConds: condDefs.map((c) => ({ label: c.label, cls: dv.condicao === c.k ? 'seg on' : 'seg', pressed: dv.condicao === c.k, pick: () => this.upd('dv', { condicao: c.k }) })),
+      dvDanificado: dv.condicao === 'danificado',
+      dvObs: dv.obs, dvSetObs: (e) => this.upd('dv', { obs: e.target.value }),
+      dvRecebido: dv.recebidoPor, dvSetRecebido: (e) => this.upd('dv', { recebidoPor: e.target.value }),
+      confirmDevolucao: () => this.confirmDevolucao(),
+
+      enTabs: tabDefs.map((t) => ({ label: t.label, cls: en.modo === t.m ? 'seg on' : 'seg', pressed: en.modo === t.m, pick: () => this.upd('en', { modo: t.m, qtd: '' }) })),
+      enRepor: enRepor, enNovo: !enRepor, enItems: enItems,
+      enQtd: en.qtd, enSetQtd: (e) => this.upd('en', { qtd: e.target.value }),
+      enOrigem: en.origem, enSetOrigem: (e) => this.upd('en', { origem: e.target.value }),
+      enNome: en.nome, enSetNome: (e) => this.upd('en', { nome: e.target.value }),
+      enCategoria: en.categoria, enSetCategoria: (e) => this.upd('en', { categoria: e.target.value }),
+      enLocal: en.local, enSetLocal: (e) => this.upd('en', { local: e.target.value }),
+      enTipos: tipoDefs.map((t) => ({ label: t.label, cls: en.tipo === t.t ? 'seg on' : 'seg', pressed: en.tipo === t.t, pick: () => this.upd('en', { tipo: t.t }) })),
+      enNovoCons: enNovoCons,
+      enSs: en.ss, enSetSs: (e) => this.upd('en', { ss: e.target.value }),
+      enPat: en.pat, enSetPat: (e) => this.upd('en', { pat: e.target.value }),
+      enDup: enDup, hasEnDup: !!enDup,
+      enBlocked: enBlocked, confirmEntrada: () => this.confirmEntrada(),
+
+      itemCount: allRows.length + ' itens cadastrados · ' + allRows.filter((r) => r.ret).length + ' retornáveis e ' + allRows.filter((r) => !r.ret).length + ' consumíveis',
+      busca: s.busca, setBusca: (e) => this.setState({ busca: e.target.value }),
+      fItens: fDefs.map((f) => ({ label: f.label, cls: s.filtro === f.k ? 'seg on' : 'seg', pressed: s.filtro === f.k, pick: () => this.setState({ filtro: f.k }) })),
+      itemRows: itemRows, noItemRows: itemRows.length === 0,
+
+      hasEd: !!ed, edCons: edCons,
+      edResumo: edItem ? edItem.codigo + ' · ' + (edCons ? 'Consumível' : 'Retornável') + ' (o tipo não pode ser alterado)' : '',
+      edNome: ed ? ed.nome : '', edSetNome: (e) => this.upd('ed', { nome: e.target.value }),
+      edCategoria: ed ? ed.categoria : '', edSetCategoria: (e) => this.upd('ed', { categoria: e.target.value }),
+      edLocal: ed ? ed.local : '', edSetLocal: (e) => this.upd('ed', { local: e.target.value }),
+      edMin: ed ? ed.min : '', edSetMin: (e) => this.upd('ed', { min: e.target.value }),
+      edUn: ed ? ed.un : '', edSetUn: (e) => this.upd('ed', { un: e.target.value }),
+      edSs: ed ? ed.ss : '', edSetSs: (e) => this.upd('ed', { ss: e.target.value }),
+      edPat: ed ? ed.pat : '', edSetPat: (e) => this.upd('ed', { pat: e.target.value }),
+      edDup: edDup, hasEdDup: !!edDup,
+      edBlocked: edBlocked, saveEdit: () => this.saveEdit(), cancelEd: () => this.setState({ ed: null }),
+      hasDel: !!delItem, delNome: delItem ? delItem.nome : '', delCodigo: delItem ? this.idLine(delItem) : '',
+      confirmDel: () => this.confirmDel(), cancelDel: () => this.setState({ delId: '' }),
+
+      hasHe: !!he,
+      heTitle: heKind === 'entrada' ? 'Editar entrada' : (heKind === 'retirada' ? 'Editar retirada' : 'Editar devolução'),
+      heResumo: heItem ? heItem.nome + ' · ' + this.idLine(heItem) : '',
+      heIsEntrada: heKind === 'entrada', heIsRetirada: heKind === 'retirada', heIsDevolucao: heKind === 'devolucao',
+      heWhenLabel: heKind === 'devolucao' ? 'Data e horário da devolução' : (heKind === 'retirada' ? 'Data e horário da retirada' : 'Data e horário da entrada'),
+      heWhen: he ? he.when : '', heSetWhen: (e) => this.upd('he', { when: e.target.value }),
+      heShowQtd: !!he && heKind !== 'devolucao' && heCons,
+      heQtd: he ? he.qtd : '', heSetQtd: (e) => this.upd('he', { qtd: e.target.value }),
+      heQtdHint: heCons ? 'Estoque atual: ' + heItem.qtd + ' ' + heItem.un + '. O estoque é ajustado automaticamente pela diferença.' : '',
+      heDetalhe: he ? he.detalhe : '', heSetDetalhe: (e) => this.upd('he', { detalhe: e.target.value }),
+      hePor: he ? he.por : '', heSetPor: (e) => this.upd('he', { por: e.target.value }),
+      hePessoas: hePessoas,
+      heOutra: !!he && he.pessoaId === 'outra',
+      heOutroNome: he ? he.outroNome : '', heSetOutro: (e) => this.upd('he', { outroNome: e.target.value }),
+      hePrazoShow: heKind === 'retirada' && !!heItem && heItem.tipo === 'retornavel',
+      hePrazoOpts: hePrazoOpts, heComPrazo: !!he && !he.semPrazo,
+      hePrazo: he ? he.prazo : '', heSetPrazo: (e) => this.upd('he', { prazo: e.target.value }),
+      heFinalidade: he ? he.finalidade : '', heSetFinalidade: (e) => this.upd('he', { finalidade: e.target.value }),
+      heConds: heConds,
+      heObs: he ? he.obs : '', heSetObs: (e) => this.upd('he', { obs: e.target.value }),
+      heRecebido: he ? he.recebidoPor : '', heSetRecebido: (e) => this.upd('he', { recebidoPor: e.target.value }),
+      hasHeErr: !!heErr, heErr: heErr, heBlocked: !!heErr,
+      saveHistEdit: () => this.saveHistEdit(), cancelHe: () => this.setState({ he: null }),
+
+      hFiltros: hFilterDefs.map((f) => ({ label: f.label, cls: s.hFiltro === f.k ? 'seg on' : 'seg', pressed: s.hFiltro === f.k, pick: () => this.setState({ hFiltro: f.k, histSelected: [] }) })),
+      hBusca: s.hBusca,
+      hSetBusca: (e) => this.setState({ hBusca: e.target.value, histSelected: [] }),
+      histRows: histRows, noHist: histRows.length === 0,
+      histAllSelected: allHistSelected,
+      histAllLabel: (allHistSelected ? '☑' : '☐') + ' Selecionar todos os registros exibidos',
+      histToggleAll: () => this.toggleAllHistSelection(histRows.map((e) => e.key)),
+      histSelectedCount: s.histSelected.length + (s.histSelected.length === 1 ? ' selecionado' : ' selecionados'),
+      histNoSelection: s.histSelected.length === 0,
+      histRemoveSelected: () => this.removeSelectedHist(),
+      histRemovedRows: histRemovedRows, noHistRemoved: histRemovedRows.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

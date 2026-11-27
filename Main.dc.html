@@ -637,7 +637,7 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical}
               <div class="trow g-est" role="row">
                 <div role="cell"><input class="inp" aria-label="Nome do item importado" value="{{ r.nome }}" onChange="{{ r.setNome }}"></div>
                 <div role="cell"><input class="inp" aria-label="PAT do item importado" value="{{ r.pat }}" placeholder="Sem PAT" onChange="{{ r.setPat }}"></div>
-                <div role="cell"><input class="inp" type="number" min="0" aria-label="Quantidade importada" value="{{ r.quantidade }}" onChange="{{ r.setQuantidade }}"></div>
+                <div role="cell"><input class="inp" aria-label="Quantidade importada" placeholder="Ex.: 10 ou 2 pacotes" value="{{ r.quantidade }}" onChange="{{ r.setQuantidade }}"></div>
                 <div role="cell">
                   <select class="inp" aria-label="Tipo do item importado" value="{{ r.tipo }}" onChange="{{ r.setTipo }}">
                     <option value="consumivel">Consumível</option>
@@ -1608,6 +1608,8 @@ class Component extends DCLogic {
       let pat = String(raw.pat || '').trim();
       if (/^(00|-|sem\s*pat(rim[oô]nio)?|n[aã]o\s*informado)$/i.test(pat)) pat = '';
       const quantidade = String(raw.quantidade || '').trim();
+      const quantidadeNumero = parseInt(quantidade, 10);
+      const unidadeMatch = quantidade.match(/^[-+]?\d+\s+(.+)$/);
       const tipoText = String(raw.tipo || '').trim().toLowerCase();
       const tipo = tipoText.indexOf('consum') >= 0 ? 'consumivel'
         : tipoText.indexOf('reutil') >= 0 || tipoText.indexOf('retorn') >= 0 ? 'retornavel'
@@ -1616,7 +1618,8 @@ class Component extends DCLogic {
         id: 'imp-' + Date.now() + '-' + index,
         nome: String(raw.nome || '').trim(),
         pat: pat,
-        quantidade: tipo === 'consumivel' ? (quantidade || '0') : '1',
+        quantidade: quantidade || (tipo === 'consumivel' ? '0' : '1'),
+        unidade: unidadeMatch ? unidadeMatch[1].trim() : 'unidades',
         tipo: tipo,
         categoria: String(raw.categoria || '').trim(),
         local: String(raw.local || '').trim()
@@ -1634,6 +1637,10 @@ class Component extends DCLogic {
   }
   setImportRow(id, changes) {
     const imp = this.state.imp;
+    if (Object.prototype.hasOwnProperty.call(changes, 'quantidade')) {
+      const match = String(changes.quantidade).trim().match(/^[-+]?\d+\s+(.+)$/);
+      changes = Object.assign({}, changes, { unidade: match ? match[1].trim() : 'unidades' });
+    }
     this.setState({ imp: Object.assign({}, imp, { rows: imp.rows.map((row) => row.id === id ? Object.assign({}, row, changes) : row) }) }, () => this.refreshImportStatus());
   }
   clearImport() {
@@ -1641,24 +1648,42 @@ class Component extends DCLogic {
   }
   parseImportPdfText(text) {
     const rows = [];
-    const lines = text.split(/\r?\n|(?<=\|)/).map((line) => line.trim()).filter(Boolean);
-    lines.forEach((line) => {
-      const nomeMatch = line.match(/(?:Nome|Item)\s*:?\s*([^|]*?)(?:\s*\|?\s*(?:PAT|Patrim[oô]nio)\b|\s*\|?\s*Quantidade\b|$)/i);
-      const patMatch = line.match(/(?:PAT|Patrim[oô]nio)\s*:?\s*([A-Za-z0-9._/-]*(?:\d[A-Za-z0-9._/-]*)?|Sem PAT|-\s*)/i);
-      const qtdMatch = line.match(/Quantidade\s*:?\s*(\d+)/i);
-      const tipoMatch = line.match(/(?:Tipo|Classifica[cç][aã]o)\s*:?\s*(Consumivel|Consumível|Reutilizavel|Reutilizável|Retornavel|Retornável)/i);
-      if (!nomeMatch || !nomeMatch[1].trim()) return;
-      let pat = patMatch ? patMatch[1].trim() : '';
-      if (/^(sem|00|-)/i.test(pat)) pat = '';
+    const normalized = String(text || '').replace(/\u00a0/g, ' ').replace(/\r/g, '\n');
+    const recordPattern = /Nome\s*:\s*([\s\S]*?)\s*\|\s*PAT\s*:\s*([\s\S]*?)\s*\|\s*Quantidade\s*:\s*([\s\S]*?)\s*\|\s*Tipo\s*:\s*([\s\S]*?)\s*\|\s*Categoria\s*:\s*([\s\S]*?)\s*\|\s*Local\s*:\s*([\s\S]*?)(?=\s*(?:Nome\s*:|$))/gi;
+    let match;
+    while ((match = recordPattern.exec(normalized)) !== null) {
+      let pat = match[2].replace(/\n/g, ' ').trim();
+      if (/^(00|-|sem\s*pat(rim[oô]nio)?|n[aã]o\s*informado)$/i.test(pat)) pat = '';
       rows.push({
-        nome: nomeMatch[1].replace(/\s*\|\s*$/, '').trim(),
+        nome: match[1].replace(/\n/g, ' ').trim(),
         pat: pat,
-        quantidade: qtdMatch ? qtdMatch[1] : '',
-        tipo: tipoMatch ? tipoMatch[1] : '',
-        categoria: '',
-        local: ''
+        quantidade: match[3].replace(/\n/g, ' ').trim(),
+        tipo: match[4].replace(/\n/g, ' ').trim(),
+        categoria: match[5].replace(/\n/g, ' ').trim(),
+        local: match[6].replace(/\n/g, ' ').trim()
       });
-    });
+    }
+    if (!rows.length) {
+      const nameLines = normalized.split(/\n/).filter((line) => /Nome\s*:/i.test(line));
+      nameLines.forEach((line) => {
+        const field = (label) => {
+          const re = new RegExp('(?:^|\\|)\\s*' + label + '\\s*:\\s*([^|]*?)(?=\\s*(?:\\||$))', 'i');
+          const found = line.match(re);
+          return found ? found[1].replace(/\|/g, '').trim() : '';
+        };
+        let pat = field('PAT');
+        if (/^(00|-|sem\s*pat(rim[oô]nio)?|n[aã]o\s*informado)$/i.test(pat)) pat = '';
+        const nome = field('Nome');
+        if (nome) rows.push({
+          nome: nome,
+          pat: pat,
+          quantidade: field('Quantidade'),
+          tipo: field('Tipo'),
+          categoria: field('Categoria'),
+          local: field('Local')
+        });
+      });
+    }
     return rows;
   }
   async parseImportFile(file) {
@@ -1731,7 +1756,8 @@ class Component extends DCLogic {
       if (pat) seenPat[patKey] = true;
       seq += 1;
       const consumivel = row.tipo === 'consumivel';
-      const quantidade = consumivel ? Math.max(0, parseInt(row.quantidade, 10) || 0) : 1;
+      const quantidade = Math.max(0, parseInt(row.quantidade, 10) || 0);
+      const unidade = String(row.unidade || '').trim() || 'unidades';
       const item = {
         id: 'i' + seq,
         codigo: (consumivel ? 'CS-' : 'EQ-') + String(seq).padStart(3, '0'),
@@ -1743,7 +1769,8 @@ class Component extends DCLogic {
         patrimonio: pat,
         manut: false
       };
-      if (consumivel) Object.assign(item, { qtd: quantidade, min: 0, un: 'unidades', prio: 'media', compraAte: '' });
+      if (consumivel) Object.assign(item, { qtd: quantidade, min: 0, un: unidade, prio: 'media', compraAte: '' });
+      else Object.assign(item, { qtd: quantidade || 1, un: unidade });
       imported.push(item);
       if (consumivel && quantidade > 0) {
         newMovements.push({
@@ -1978,6 +2005,7 @@ class Component extends DCLogic {
       let qtdLabel = '1 unidade';
       const open = openByItem[i.id];
       if (ret) {
+        qtdLabel = (i.qtd || 1) + ' ' + (i.un || 'unidades');
         if (open) {
           const late = !!open.prazo && open.prazo < now;
           badge = late ? 'badge late' : 'badge use';

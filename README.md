@@ -61,6 +61,9 @@ Permite carregar arquivos PDF, Excel (`.xls`/`.xlsx`) ou CSV e enviar os itens e
 
 - No Excel/CSV, os nomes de coluna aceitos incluem `Nome`, `PAT`, `Quantidade`, `Tipo`, `Categoria` e `Local`.
 - No PDF, use campos no formato `Nome: Luva branca | PAT: 20801 | Quantidade: 10 | Tipo: consumivel`.
+- O formato enviado em PDFs pode conter todos os campos por linha:
+  `Nome: Item | PAT: 20801 | Quantidade: 10 | Tipo: consumivel | Categoria: EPI | Local: conteiner`.
+- Quantidades podem incluir unidade, por exemplo `2 pacotes`.
 - Uma PAT vazia ou igual a `00` e exibida como sem patrimonio.
 - Sem campo `Tipo`, itens sem PAT sao classificados como consumiveis e itens com PAT como reutilizaveis.
 - O campo `Tipo` pode substituir essa classificacao.

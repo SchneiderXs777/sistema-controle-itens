@@ -1605,7 +1605,8 @@ class Component extends DCLogic {
   }
   buildImportRows(rawRows) {
     return rawRows.map((raw, index) => {
-      const pat = String(raw.pat || '').trim();
+      let pat = String(raw.pat || '').trim();
+      if (/^(00|-|sem\s*pat(rim[oô]nio)?|n[aã]o\s*informado)$/i.test(pat)) pat = '';
       const quantidade = String(raw.quantidade || '').trim();
       const tipoText = String(raw.tipo || '').trim().toLowerCase();
       const tipo = tipoText.indexOf('consum') >= 0 ? 'consumivel'

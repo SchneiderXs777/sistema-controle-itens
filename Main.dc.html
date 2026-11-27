@@ -6,6 +6,8 @@
 <script src="./vendor/react.js"></script>
 <script src="./vendor/react-dom.js"></script>
 <script src="./support.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 <x-dc>
@@ -104,6 +106,10 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical}
       <button type="button" class="{{ navItens }}" aria-current="{{ curItens }}" onClick="{{ goItens }}">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
         <span>Itens</span>
+      </button>
+      <button type="button" class="{{ navImportar }}" aria-current="{{ curImportar }}" onClick="{{ goImportar }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m8 11 4 4 4-4"></path><path d="M4 19h16"></path></svg>
+        <span>Importar itens</span>
       </button>
       <button type="button" class="{{ navHistorico }}" aria-current="{{ curHistorico }}" onClick="{{ goHistorico }}">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
@@ -579,6 +585,74 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical}
           <p class="hint" style="padding:16px 20px">Nenhum item encontrado.</p>
         </sc-if>
       </section>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isImportar }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <header>
+        <h1 style="font-size:28px">Importar itens</h1>
+        <p style="margin-top:4px;color:#5B6460">Importe uma planilha Excel/CSV ou um PDF e revise os itens antes de cadastrar.</p>
+      </header>
+
+      <section class="card" style="padding:24px;display:flex;flex-direction:column;gap:18px">
+        <div class="fld" style="max-width:620px">
+          <label class="lbl" for="import-file">Arquivo PDF, Excel ou CSV</label>
+          <input id="import-file" class="inp" type="file" accept=".pdf,.xls,.xlsx,.csv" onChange="{{ importFile }}">
+          <span class="hint">Colunas aceitas: Nome, PAT, Quantidade, Tipo, Categoria e Local. No PDF use: Nome: Luva branca | PAT: 20801 | Quantidade: 10 | Tipo: consumivel</span>
+        </div>
+
+        <sc-if value="{{ importLoading }}" hint-placeholder-val="{{ false }}">
+          <p class="hint">Lendo e preparando o arquivo...</p>
+        </sc-if>
+        <sc-if value="{{ importError }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="font-size:14px;font-weight:600;color:#8A1F1F">{{ importErrorText }}</p>
+        </sc-if>
+      </section>
+
+      <sc-if value="{{ hasImportRows }}" hint-placeholder-val="{{ false }}">
+      <section class="card" style="overflow:hidden">
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+          <div>
+            <h2 style="font-size:18px">Prévia da importação</h2>
+            <span class="hint">{{ importFileName }}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px">
+            <button type="button" class="btn" disabled="{{ importBlocked }}" onClick="{{ confirmImport }}">Adicionar {{ importCount }} itens</button>
+            <button type="button" class="btn2" onClick="{{ clearImport }}">Limpar prévia</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <div role="table" aria-label="Prévia dos itens importados" style="min-width:980px">
+            <div class="thead g-est" role="row">
+              <div role="columnheader">Nome</div>
+              <div role="columnheader">PAT</div>
+              <div role="columnheader">Quantidade</div>
+              <div role="columnheader">Tipo</div>
+              <div role="columnheader">Categoria</div>
+              <div role="columnheader">Local</div>
+              <div role="columnheader">Situação</div>
+            </div>
+            <sc-for list="{{ importRows }}" as="r" hint-placeholder-count="3">
+              <div class="trow g-est" role="row">
+                <div role="cell"><input class="inp" aria-label="Nome do item importado" value="{{ r.nome }}" onChange="{{ r.setNome }}"></div>
+                <div role="cell"><input class="inp" aria-label="PAT do item importado" value="{{ r.pat }}" placeholder="Sem PAT" onChange="{{ r.setPat }}"></div>
+                <div role="cell"><input class="inp" type="number" min="0" aria-label="Quantidade importada" value="{{ r.quantidade }}" onChange="{{ r.setQuantidade }}"></div>
+                <div role="cell">
+                  <select class="inp" aria-label="Tipo do item importado" value="{{ r.tipo }}" onChange="{{ r.setTipo }}">
+                    <option value="consumivel">Consumível</option>
+                    <option value="retornavel">Reutilizável</option>
+                  </select>
+                </div>
+                <div role="cell"><input class="inp" aria-label="Categoria do item importado" value="{{ r.categoria }}" onChange="{{ r.setCategoria }}"></div>
+                <div role="cell"><input class="inp" aria-label="Local do item importado" value="{{ r.local }}" onChange="{{ r.setLocal }}"></div>
+                <div role="cell"><span class="{{ r.statusClass }}">{{ r.status }}</span></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+      </sc-if>
     </div>
     </sc-if>
 
@@ -1157,6 +1231,7 @@ class Component extends DCLogic {
       rt: this.emptyRt(),
       dv: { movId: '', condicao: 'ok', obs: '', recebidoPor: 'Operador 1' },
       en: this.emptyEn(),
+      imp: { fileName: '', rows: [], loading: false, error: '' },
       busca: '',
       filtro: 'todos',
       hFiltro: 'todos',
@@ -1508,6 +1583,192 @@ class Component extends DCLogic {
   }
   emptyRt() { return { itemId: '', pessoaId: '', outroNome: '', busca: '', qtd: '1', finalidade: '', semPrazo: false, prazo: this.isoDate(Date.now() + 86400000) }; }
   emptyEn() { return { modo: 'repor', itemId: '', qtd: '', origem: '', nome: '', categoria: '', tipo: 'consumivel', local: '', ss: '', pat: '' }; }
+  normalizeImportHeader(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+  importHeaderValue(row, headers, names) {
+    for (let i = 0; i < headers.length; i++) {
+      const key = this.normalizeImportHeader(headers[i]);
+      if (names.indexOf(key) >= 0) return row[i];
+    }
+    return '';
+  }
+  getImportRowStatus(row) {
+    if (!row.nome || row.nome.trim() === '') return { status: 'Nome obrigatório', bad: true };
+    const pat = String(row.pat || '').trim();
+    const duplicatePat = pat && this.state.items.some((item) => !item.removido && String(item.patrimonio || '').trim().toLowerCase() === pat.toLowerCase());
+    const duplicateName = this.state.items.some((item) => !item.removido && item.nome.trim().toLowerCase() === row.nome.trim().toLowerCase());
+    if (duplicatePat) return { status: 'PAT já cadastrada', bad: true };
+    if (duplicateName && row.tipo === 'retornavel') return { status: 'Nome já cadastrado', bad: true };
+    if (row.tipo === 'consumivel' && (!(parseInt(row.quantidade, 10) >= 0))) return { status: 'Quantidade inválida', bad: true };
+    return { status: 'Novo', bad: false };
+  }
+  buildImportRows(rawRows) {
+    return rawRows.map((raw, index) => {
+      const pat = String(raw.pat || '').trim();
+      const quantidade = String(raw.quantidade || '').trim();
+      const tipoText = String(raw.tipo || '').trim().toLowerCase();
+      const tipo = tipoText.indexOf('consum') >= 0 ? 'consumivel'
+        : tipoText.indexOf('reutil') >= 0 || tipoText.indexOf('retorn') >= 0 ? 'retornavel'
+        : pat ? 'retornavel' : 'consumivel';
+      const row = {
+        id: 'imp-' + Date.now() + '-' + index,
+        nome: String(raw.nome || '').trim(),
+        pat: pat,
+        quantidade: tipo === 'consumivel' ? (quantidade || '0') : '1',
+        tipo: tipo,
+        categoria: String(raw.categoria || '').trim(),
+        local: String(raw.local || '').trim()
+      };
+      const status = this.getImportRowStatus(row);
+      return Object.assign({}, row, { status: status.status, bad: status.bad });
+    });
+  }
+  refreshImportStatus() {
+    const rows = this.state.imp.rows.map((row) => {
+      const status = this.getImportRowStatus(row);
+      return Object.assign({}, row, { status: status.status, bad: status.bad });
+    });
+    this.setState({ imp: Object.assign({}, this.state.imp, { rows: rows }) });
+  }
+  setImportRow(id, changes) {
+    const imp = this.state.imp;
+    this.setState({ imp: Object.assign({}, imp, { rows: imp.rows.map((row) => row.id === id ? Object.assign({}, row, changes) : row) }) }, () => this.refreshImportStatus());
+  }
+  clearImport() {
+    this.setState({ imp: { fileName: '', rows: [], loading: false, error: '' } });
+  }
+  parseImportPdfText(text) {
+    const rows = [];
+    const lines = text.split(/\r?\n|(?<=\|)/).map((line) => line.trim()).filter(Boolean);
+    lines.forEach((line) => {
+      const nomeMatch = line.match(/(?:Nome|Item)\s*:?\s*([^|]*?)(?:\s*\|?\s*(?:PAT|Patrim[oô]nio)\b|\s*\|?\s*Quantidade\b|$)/i);
+      const patMatch = line.match(/(?:PAT|Patrim[oô]nio)\s*:?\s*([A-Za-z0-9._/-]*(?:\d[A-Za-z0-9._/-]*)?|Sem PAT|-\s*)/i);
+      const qtdMatch = line.match(/Quantidade\s*:?\s*(\d+)/i);
+      const tipoMatch = line.match(/(?:Tipo|Classifica[cç][aã]o)\s*:?\s*(Consumivel|Consumível|Reutilizavel|Reutilizável|Retornavel|Retornável)/i);
+      if (!nomeMatch || !nomeMatch[1].trim()) return;
+      let pat = patMatch ? patMatch[1].trim() : '';
+      if (/^(sem|00|-)/i.test(pat)) pat = '';
+      rows.push({
+        nome: nomeMatch[1].replace(/\s*\|\s*$/, '').trim(),
+        pat: pat,
+        quantidade: qtdMatch ? qtdMatch[1] : '',
+        tipo: tipoMatch ? tipoMatch[1] : '',
+        categoria: '',
+        local: ''
+      });
+    });
+    return rows;
+  }
+  async parseImportFile(file) {
+    const extension = (file.name.split('.').pop() || '').toLowerCase();
+    if (extension === 'pdf') {
+      if (!window.pdfjsLib) throw new Error('O leitor de PDF não foi carregado. Verifique sua conexão e tente novamente.');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+      let text = '';
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        text += content.items.map((item) => item.str).join(' ') + '\n';
+      }
+      return this.parseImportPdfText(text);
+    }
+    if (!window.XLSX) throw new Error('O leitor de planilhas não foi carregado. Verifique sua conexão e tente novamente.');
+    const buffer = await file.arrayBuffer();
+    const workbook = window.XLSX.read(buffer, { type: 'array' });
+    const sheetName = workbook.SheetNames[0];
+    const rows = window.XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: '' });
+    if (!rows.length) return [];
+    let headerIndex = rows.findIndex((row) => row.some((cell) => /nome|item/i.test(String(cell))));
+    if (headerIndex < 0) headerIndex = 0;
+    const headers = rows[headerIndex];
+    const parsed = [];
+    for (let i = headerIndex + 1; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row.some((cell) => String(cell).trim())) continue;
+      parsed.push({
+        nome: this.importHeaderValue(row, headers, ['nome', 'item', 'descricao']),
+        pat: this.importHeaderValue(row, headers, ['pat', 'patrimonio', 'patrimonionr']),
+        quantidade: this.importHeaderValue(row, headers, ['quantidade', 'qtd', 'estoque']),
+        tipo: this.importHeaderValue(row, headers, ['tipo', 'classificacao']),
+        categoria: this.importHeaderValue(row, headers, ['categoria', 'grupo']),
+        local: this.importHeaderValue(row, headers, ['local', 'ondefica', 'armazenamento'])
+      });
+    }
+    return parsed;
+  }
+  async importFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    this.setState({ imp: { fileName: file.name, rows: [], loading: true, error: '' } });
+    try {
+      const parsed = await this.parseImportFile(file);
+      if (!parsed.length) throw new Error('Nenhum item reconhecido. Confira os nomes das colunas ou o formato do PDF.');
+      const rows = this.buildImportRows(parsed);
+      this.setState({ imp: { fileName: file.name, rows: rows, loading: false, error: '' } });
+    } catch (error) {
+      this.setState({ imp: { fileName: file.name, rows: [], loading: false, error: error.message || 'Não foi possível ler o arquivo.' } });
+    }
+  }
+  confirmImport() {
+    const s = this.state;
+    const valid = s.imp.rows.filter((row) => !row.bad && row.nome.trim());
+    if (!valid.length) {
+      this.setState({ imp: Object.assign({}, s.imp, { error: 'Não há itens válidos para cadastrar.' }) });
+      return;
+    }
+    let seq = s.seq;
+    const imported = [];
+    const newMovements = [];
+    const seenPat = {};
+    valid.forEach((row) => {
+      const pat = row.pat.trim();
+      const patKey = pat.toLowerCase();
+      if (pat && seenPat[patKey]) return;
+      if (pat) seenPat[patKey] = true;
+      seq += 1;
+      const consumivel = row.tipo === 'consumivel';
+      const quantidade = consumivel ? Math.max(0, parseInt(row.quantidade, 10) || 0) : 1;
+      const item = {
+        id: 'i' + seq,
+        codigo: (consumivel ? 'CS-' : 'EQ-') + String(seq).padStart(3, '0'),
+        nome: row.nome.trim(),
+        categoria: row.categoria.trim() || 'Não informada',
+        tipo: consumivel ? 'consumivel' : 'retornavel',
+        local: row.local.trim() || 'Não informado',
+        ss: '',
+        patrimonio: pat,
+        manut: false
+      };
+      if (consumivel) Object.assign(item, { qtd: quantidade, min: 0, un: 'unidades', prio: 'media', compraAte: '' });
+      imported.push(item);
+      if (consumivel && quantidade > 0) {
+        newMovements.push({
+          id: 'm' + seq,
+          itemId: item.id,
+          tipo: 'entrada',
+          qtd: quantidade,
+          em: Date.now(),
+          por: 'Operador 1',
+          detalhe: 'Importado de ' + s.imp.fileName
+        });
+      }
+    });
+    if (!imported.length) {
+      this.setState({ imp: Object.assign({}, s.imp, { error: 'Todos os itens válidos já foram evitados por duplicidade.' }) });
+      return;
+    }
+    this.setState({
+      items: s.items.concat(imported),
+      movs: newMovements.concat(s.movs),
+      seq: seq,
+      imp: { fileName: '', rows: [], loading: false, error: '' },
+      screen: 'itens'
+    });
+    this.flash(imported.length + (imported.length === 1 ? ' item importado com sucesso.' : ' itens importados com sucesso.'));
+  }
   upd(key, obj) { this.setState({ [key]: Object.assign({}, this.state[key], obj) }); }
   flash(msg) {
     this.setState({ toast: msg });
@@ -1969,13 +2230,36 @@ class Component extends DCLogic {
       .filter((e) => s.egFiltro === 'todos' || e.tipos.indexOf(s.egFiltro) >= 0)
       .map((e) => ({ when: this.fmtDT(e.em), oque: this.egLabels(e.tipos, '\n'), quem: e.pessoa, setor: e.setor, obs: e.obs || '—' }));
 
+    const imp = s.imp || { fileName: '', rows: [], loading: false, error: '' };
+    const importRows = imp.rows.map((row) => Object.assign({}, row, {
+      statusClass: row.bad ? 'badge late' : 'badge ok',
+      setNome: (e) => this.setImportRow(row.id, { nome: e.target.value }),
+      setPat: (e) => this.setImportRow(row.id, { pat: e.target.value }),
+      setQuantidade: (e) => this.setImportRow(row.id, { quantidade: e.target.value }),
+      setTipo: (e) => this.setImportRow(row.id, { tipo: e.target.value }),
+      setCategoria: (e) => this.setImportRow(row.id, { categoria: e.target.value }),
+      setLocal: (e) => this.setImportRow(row.id, { local: e.target.value })
+    }));
+    const importValidCount = importRows.filter((row) => !row.bad).length;
+
     const today = new Date(now).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     return {
-      navPainel: navCls('painel'), navRetirada: navCls('retirada'), navDevolucao: navCls('devolucao'), navEntrada: navCls('entrada'), navItens: navCls('itens'), navHistorico: navCls('historico'), navEntregas: navCls('entregas'), navEstoque: navCls('estoque'),
-      curPainel: navCur('painel'), curRetirada: navCur('retirada'), curDevolucao: navCur('devolucao'), curEntrada: navCur('entrada'), curItens: navCur('itens'), curHistorico: navCur('historico'), curEntregas: navCur('entregas'), curEstoque: navCur('estoque'),
-      goPainel: go('painel'), goRetirada: go('retirada'), goDevolucao: go('devolucao'), goEntrada: go('entrada'), goItens: go('itens'), goHistorico: go('historico'), goEntregas: go('entregas'), goEstoque: go('estoque'),
-      isPainel: s.screen === 'painel', isRetirada: s.screen === 'retirada', isDevolucao: s.screen === 'devolucao', isEntrada: s.screen === 'entrada', isItens: s.screen === 'itens', isHistorico: s.screen === 'historico', isEntregas: s.screen === 'entregas', isEstoque: s.screen === 'estoque',
+      navPainel: navCls('painel'), navRetirada: navCls('retirada'), navDevolucao: navCls('devolucao'), navEntrada: navCls('entrada'), navItens: navCls('itens'), navImportar: navCls('importar'), navHistorico: navCls('historico'), navEntregas: navCls('entregas'), navEstoque: navCls('estoque'),
+      curPainel: navCur('painel'), curRetirada: navCur('retirada'), curDevolucao: navCur('devolucao'), curEntrada: navCur('entrada'), curItens: navCur('itens'), curImportar: navCur('importar'), curHistorico: navCur('historico'), curEntregas: navCur('entregas'), curEstoque: navCur('estoque'),
+      goPainel: go('painel'), goRetirada: go('retirada'), goDevolucao: go('devolucao'), goEntrada: go('entrada'), goItens: go('itens'), goImportar: go('importar'), goHistorico: go('historico'), goEntregas: go('entregas'), goEstoque: go('estoque'),
+      isPainel: s.screen === 'painel', isRetirada: s.screen === 'retirada', isDevolucao: s.screen === 'devolucao', isEntrada: s.screen === 'entrada', isItens: s.screen === 'itens', isImportar: s.screen === 'importar', isHistorico: s.screen === 'historico', isEntregas: s.screen === 'entregas', isEstoque: s.screen === 'estoque',
+      importFile: (e) => this.importFile(e),
+      importLoading: imp.loading,
+      importError: !!imp.error,
+      importErrorText: imp.error,
+      hasImportRows: importRows.length > 0,
+      importFileName: imp.fileName,
+      importRows: importRows,
+      importCount: importValidCount,
+      importBlocked: importValidCount === 0,
+      confirmImport: () => this.confirmImport(),
+      clearImport: () => this.clearImport(),
       hasToast: !!s.toast, toast: s.toast,
       todayLabel: today.charAt(0).toUpperCase() + today.slice(1),
       nowLabel: this.fmtDT(now),

@@ -55,6 +55,17 @@ Registra o que foi entregue, para quem, em que data e com quais observacoes. Os 
 
 Define estoque minimo para consumiveis, prioridade de reposicao e data prevista para compra. O sistema destaca itens abaixo do minimo e compras atrasadas.
 
+### Importar itens
+
+Permite carregar arquivos PDF, Excel (`.xls`/`.xlsx`) ou CSV e enviar os itens encontrados para uma previa antes do cadastro.
+
+- No Excel/CSV, os nomes de coluna aceitos incluem `Nome`, `PAT`, `Quantidade`, `Tipo`, `Categoria` e `Local`.
+- No PDF, use campos no formato `Nome: Luva branca | PAT: 20801 | Quantidade: 10 | Tipo: consumivel`.
+- Uma PAT vazia ou igual a `00` e exibida como sem patrimonio.
+- Sem campo `Tipo`, itens sem PAT sao classificados como consumiveis e itens com PAT como reutilizaveis.
+- O campo `Tipo` pode substituir essa classificacao.
+- PATs e nomes reutilizaveis ja existentes sao sinalizados na previa e nao sao cadastrados novamente.
+
 ## Estrutura do projeto
 
 ```text
